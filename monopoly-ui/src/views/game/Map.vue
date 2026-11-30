@@ -368,7 +368,12 @@ export default {
         },
         playerStyle(player){
             let zIndex = 10;
-            if(player.position>=20 && player.position<=30){
+            if(player.position>10 && player.position<20){
+                zIndex = 20;
+            }else if(player.position>30 && player.position<40){
+                zIndex = 20;
+            }
+            else if(player.position>=20 && player.position<=30){
                 zIndex = 30;
             }
             return {

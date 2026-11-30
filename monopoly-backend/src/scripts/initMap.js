@@ -353,6 +353,12 @@ const initMap = async () => {
           name: '画师',
           image: 'player3',
           color: 'lemonchiffon'
+        },
+        {
+          roleId: 3,
+          name: '琴师',
+          image: 'player4',
+          color: 'lightblue'
         }
       ],
       defaultMoney: { 
