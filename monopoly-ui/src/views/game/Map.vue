@@ -165,6 +165,26 @@ export default {
                 console.error('刷新当前玩家索引失败:', err);
             }
         },
+        /**
+         * 操纵滚动条，使得playerDiv居中
+         */
+        cameraTo(playerIdx) {
+            const playerDiv = document.getElementById(`player${playerIdx}`);
+            if (!playerDiv) {
+                console.error(`玩家${playerIdx}的DOM元素未找到，无法调整视角`);
+                return;
+            }
+            const container = document.getElementById('main');
+            if(container){
+                const scrollLeft = playerDiv.offsetLeft+playerDiv.offsetWidth/2-container.clientWidth/2;
+                console.log("调整后滚动条位置:", scrollLeft);
+                container.scrollTo({
+                    top: 0,
+                    left: scrollLeft,
+                    behavior: 'smooth'
+                });
+            }
+        },
         getLocationOfPlayer(playerIdx,blockId) {
             blockId = blockId%40;
             let mapContainer = document.getElementById('map-container');
@@ -289,6 +309,7 @@ export default {
                 console.error('moving: playerDiv 为 null，无法移动玩家');
                 return;
             }
+            this.cameraTo(this.currentPlayerIndex);
             const newPosition = (curPosition + 1)%this.cells.length;
             const location = this.getLocationOfPlayer(this.currentPlayerIndex, newPosition);
             if (newPosition==0 || newPosition==20 /* 左上角或右下角 */) {

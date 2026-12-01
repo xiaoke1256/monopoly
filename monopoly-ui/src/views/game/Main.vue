@@ -1,5 +1,5 @@
 <template>
-    <div class="main">
+    <div id="main" class="main">
         <Map ref="map" @game-loaded="onGameLoaded"/>
     </div>
     <Button v-if="!showDiceModal && isYourTurn" style="position:absolute;bottom:0;right:0" type="primary" @click="showDiceModal=true" size="large">Continue</Button>
@@ -282,6 +282,7 @@ export default {
                 this.$refs.map.fetchMapData();
                 this.currentPlayerIndex = currentPlayerIndex; // 更新当前玩家索引
                 this.currentPlayerUserId = currentPlayerUserId; // 更新当前玩家的用户ID
+                this.$refs.map.cameraTo(this.currentPlayerIndex);
                 if(forUpgrade){
                     this.showUpgradePropertyModal = false;
                 }else{
@@ -303,6 +304,7 @@ export default {
             console.log('已取消购买地产 - endTurn:', {action, message, currentPlayerIndex});
             this.currentPlayerIndex = currentPlayerIndex;
             this.currentPlayerUserId = currentPlayerUserId;
+            this.$refs.map.cameraTo(this.currentPlayerIndex);
             
             if(forUpgrade){
                 this.showUpgradePropertyModal = false;
@@ -326,6 +328,7 @@ export default {
                 if(action==='endTurn'){
                     this.currentPlayerIndex = currentPlayerIndex;
                     this.currentPlayerUserId = currentPlayerUserId;
+                    this.$refs.map.cameraTo(this.currentPlayerIndex);
                 }
                 this.showPayRentModal = false;
                 if(isWaiting){
@@ -349,6 +352,7 @@ export default {
                 this.$refs.map.fetchMapData();
                 this.currentPlayerIndex = currentPlayerIndex;
                 this.currentPlayerUserId = currentPlayerUserId;
+                this.$refs.map.cameraTo(this.currentPlayerIndex);
                 if(isWaiting){
                     this.showMessageModal = false;
                     this.onPlayerMoveComplete();
@@ -403,6 +407,7 @@ export default {
             this.currentPlayerIndex = data.currentPlayerIndex; // 更新当前玩家索引
             this.currentPlayerUserId = data.currentPlayerUserId; // 更新当前玩家的用户ID
             this.$refs.map.currentPlayerIndex = this.currentPlayerIndex;
+            this.$refs.map.cameraTo(this.currentPlayerIndex);
             if(data.isGameOver){
                 this.showSuccessModal = true;
                 return;
