@@ -67,7 +67,13 @@ export default {
         pay({yourSelectedMoney,otherSelectedMoney,successCallback,failCallback}){
             payRent({playerIndex:this.playerIndex, yourSelectedMoney, otherSelectedMoney}).then(({action, message, currentPlayerIndex,currentPlayerUserId, isWaiting})=>{
                 successCallback();
-                this.$emit('confirm', { action, message, currentPlayerIndex, currentPlayerUserId, isWaiting }); //执行结果传给父页面
+                this.$Modal.success({
+                    title: '支付成功',
+                    content: message,
+                    onOk: () => {
+                        this.$emit('confirm', { action, currentPlayerIndex, currentPlayerUserId, isWaiting }); 
+                    }
+                });
             }).catch((err)=>{
                 console.error(err);
                 failCallback();

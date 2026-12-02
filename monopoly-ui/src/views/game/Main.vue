@@ -318,26 +318,20 @@ export default {
         }
         this.showDiceModal = true;
     },
-    afterPayRent({action, message, currentPlayerIndex,currentPlayerUserId, isWaiting}) {
-        console.log('支付租金成功:', {action, message, currentPlayerIndex,currentPlayerUserId, isWaiting});
-        this.$Modal.success({
-            title: '支付成功',
-            content: message,
-            onOk: () => {
-                this.$refs.map.fetchMapData();
-                if(action==='endTurn'){
-                    this.currentPlayerIndex = currentPlayerIndex;
-                    this.currentPlayerUserId = currentPlayerUserId;
-                    this.$refs.map.cameraTo(this.currentPlayerIndex);
-                }
-                this.showPayRentModal = false;
-                if(isWaiting){
-                    this.onPlayerMoveComplete();
-                    return;
-                }
-                this.showDiceModal = true;
-            }
-        });
+    afterPayRent({action, currentPlayerIndex,currentPlayerUserId, isWaiting}) {
+        console.log('支付租金成功:', {action, currentPlayerIndex,currentPlayerUserId, isWaiting});
+        this.$refs.map.fetchMapData();
+        if(action==='endTurn'){
+            this.currentPlayerIndex = currentPlayerIndex;
+            this.currentPlayerUserId = currentPlayerUserId;
+            this.$refs.map.cameraTo(this.currentPlayerIndex);
+        }
+        this.showPayRentModal = false;
+        if(isWaiting){
+            this.onPlayerMoveComplete();
+            return;
+        }
+        this.showDiceModal = true;
     },
     afterBankrupt(){
         this.showPayRentModal = false;
