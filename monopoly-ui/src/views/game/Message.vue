@@ -72,7 +72,17 @@ export default {
         confirmMsg() {
             consumeMessage({playerIndex:this.playerIndex,messageType:this.messageType}).then((data)=>{
                 console.log("consumeMessage data:", data);
-                this.$emit('confirm',data);
+                const {message} = data;
+                if (message){
+                    this.$Modal.success({
+                        title: message,
+                        onOk: () => {
+                            this.$emit('confirm', data); 
+                        }
+                    });
+                }else{
+                    this.$emit('confirm',data);
+                }
             }).catch((error)=>{
                 console.error('Error processing payment:', error);
             });

@@ -330,41 +330,26 @@ export default {
         this.showMessageModal = false;
         this.endTurn();
     },
-    closeMessageModal({action, currentPlayerIndex,currentPlayerUserId,isWaiting,message}) {
-        const doClose = ()=>{
-            if(action==='endTurn' && currentPlayerIndex!=undefined){
-                //需要切换玩家
-                console.log("here .....")
-                this.$refs.map.fetchMapData();
-                this.currentPlayerIndex = currentPlayerIndex;
-                this.currentPlayerUserId = currentPlayerUserId;
-                this.$refs.map.cameraTo(this.currentPlayerIndex);
-                if(isWaiting){
-                    this.showMessageModal = false;
-                    this.onPlayerMoveComplete();
-                    return;
-                }
+    closeMessageModal({action, currentPlayerIndex,currentPlayerUserId,isWaiting}) {
+        if(action==='endTurn' && currentPlayerIndex!=undefined){
+            //需要切换玩家
+            console.log("here .....")
+            this.$refs.map.fetchMapData();
+            this.currentPlayerIndex = currentPlayerIndex;
+            this.currentPlayerUserId = currentPlayerUserId;
+            this.$refs.map.cameraTo(this.currentPlayerIndex);
+            if(isWaiting){
                 this.showMessageModal = false;
-                //this.showDiceModal = true;
-                this.checkStatus();
+                this.onPlayerMoveComplete();
                 return;
             }
-            //检查当前的状态
+            this.showMessageModal = false;
+            //this.showDiceModal = true;
             this.checkStatus();
+            return;
         }
-        console.log('玩家关闭消息弹窗:',"action:",action,
-            "currentPlayerIndex:",currentPlayerIndex,
-            "isWaiting:",isWaiting,"message:",message);
-        
-        if (message){
-            this.$Modal.success({
-                title: message,
-                onOk: doClose
-            });
-        }else{
-            doClose();
-        }
-        
+        //检查当前的状态
+        this.checkStatus();
     },
     closeQuestionModal(){
         this.showQuestionModal = false;
