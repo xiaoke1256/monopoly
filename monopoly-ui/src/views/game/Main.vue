@@ -273,29 +273,21 @@ export default {
         this.showChanceModal = false;
     },
     afterPayForProperty({currentPlayerIndex,currentPlayerUserId,forUpgrade,isWaiting}){
-        //界面上提示“商铺购买成功”
-        this.$Modal.success({
-            title: `${forUpgrade?'升级':'购买'}成功`,
-            content: `您已成功${forUpgrade?'升级':'购买'}该地产！`,
-            onOk: () => {
-                //重新加载地图
-                this.$refs.map.fetchMapData();
-                this.currentPlayerIndex = currentPlayerIndex; // 更新当前玩家索引
-                this.currentPlayerUserId = currentPlayerUserId; // 更新当前玩家的用户ID
-                this.$refs.map.cameraTo(this.currentPlayerIndex);
-                if(forUpgrade){
-                    this.showUpgradePropertyModal = false;
-                }else{
-                    this.showBuyPropertyModal = false;
-                }
-                //TODO 先休眠一下，再显示要切换玩家了。
-                if(isWaiting){
-                    this.onPlayerMoveComplete();
-                    return;
-                }
-                this.showDiceModal = true; // 显示掷骰子弹窗，开始下一回合
-            }
-        });
+        this.$refs.map.fetchMapData();
+        this.currentPlayerIndex = currentPlayerIndex; // 更新当前玩家索引
+        this.currentPlayerUserId = currentPlayerUserId; // 更新当前玩家的用户ID
+        this.$refs.map.cameraTo(this.currentPlayerIndex);
+        if(forUpgrade){
+            this.showUpgradePropertyModal = false;
+        }else{
+            this.showBuyPropertyModal = false;
+        }
+        //TODO 先休眠一下，再显示要切换玩家了。
+        if(isWaiting){
+            this.onPlayerMoveComplete();
+            return;
+        }
+        this.showDiceModal = true; // 显示掷骰子弹窗，开始下一回合
     },
     afterCancelForProperty({action, message, currentPlayerIndex,forUpgrade,isWaiting,currentPlayerUserId}) {
         console.log('已取消购买地产:', {action, message, currentPlayerIndex,isWaiting,currentPlayerUserId});

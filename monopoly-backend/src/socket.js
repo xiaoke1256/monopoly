@@ -13,7 +13,8 @@ import {
     listenChanceMsg,
     listenBankruptMsg,
     listenSuccessMsg,
-    listenPayRentMsg
+    listenPayRentMsg,
+    listenPayForPropertyMsg
 } from "./ws/gameWs.js";
 
 export function initWebSocket(app){
@@ -33,5 +34,6 @@ export function initWebSocket(app){
     app.ws('/ws/game/bankrupt',listenBankruptMsg);
     app.ws('/ws/game/success',listenSuccessMsg);
     app.ws('/ws/game/payRent',listenPayRentMsg);
+    app.ws('/ws/game/payForProperty',listenPayForPropertyMsg);
     
 }

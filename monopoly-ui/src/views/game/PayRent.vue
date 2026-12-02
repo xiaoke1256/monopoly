@@ -88,8 +88,7 @@ export default {
                     onOk: () => {
                         send(this.webSocket,{
                             sessionId,
-                            action:'closeMsg',
-                            message
+                            action:'closeMsg'
                         });
                         this.$emit('confirm', { action, currentPlayerIndex, currentPlayerUserId, isWaiting }); 
                     }

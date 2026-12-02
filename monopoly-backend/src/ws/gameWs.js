@@ -136,3 +136,7 @@ export const listenSuccessMsg = createWsHandle(successWs,'successWs')
 const payRentWs = {};
 
 export const listenPayRentMsg = createWsHandle(payRentWs,'payRentWs')
+
+const payForPropertyWs = {};
+
+export const listenPayForPropertyMsg = createWsHandle(payForPropertyWs,'payForPropertyWs')

@@ -30,6 +30,7 @@
 import { Button } from 'view-ui-plus';
 import CashBoxModal from './CashBoxModal.vue';
 import { payForProperty , payForUpgradeProperty , cancelForProperty , cancelUpgradeProperty , hasRolePermission , getPayForPropertyEvent , getPayForUpgradePropertyEvent } from '../../api/gameApi.js'
+import { createWebSocket, closeWebSocket,send } from '../../util/socketUtils.js'
 export default {
     name: 'BuyPropertyComponent',
     emits: ['confirm', 'cancel'],
@@ -48,11 +49,25 @@ export default {
     },
     data(){
         return {
+            webSocket: undefined,
             hasPermission:false,
             cell:{},
         }
     },
     async mounted(){
+        this.webSocket = createWebSocket('/ws/game/payForProperty',
+            (data)=>{
+                const message = data.message || '支付成功';
+                if (data.action==='showMsg' ){
+                    this.$Modal.success({
+                        title: '支付成功',
+                        content: message,
+                    });
+                }else if(data.action==='closeMsg'){
+                    this.$Modal.remove();
+                }
+            }
+        );
         this.hasPermission = await hasRolePermission();
         if (this.forUpgrade) {
             console.log("forUpgrade");
@@ -62,6 +77,9 @@ export default {
             this.cell = await getPayForPropertyEvent({playerIndex: this.playerIndex});
         }
         
+    },
+    unmounted() {
+        closeWebSocket(this.webSocket);
     },
     methods: {
         confirmPurchase() {
@@ -95,7 +113,26 @@ export default {
                 }
                 successCallback();
                 console.log('支付租金成功，准备回调父组件:', { yourSelectedMoney, otherSelectedMoney });
-                this.$emit('confirm',{...result,forUpgrade:this.forUpgrade});
+                const title = `${this.forUpgrade?'升级':'购买'}成功`;
+                const message = `您已成功${this.forUpgrade?'升级':'购买'}该地产！`;
+                this.$Modal.success({
+                    title: title,
+                    content: message,
+                    onOk: () => {
+                        send(this.webSocket,{
+                            sessionId,
+                            action:'closeMsg'
+                        });
+                        this.$emit('confirm',{...result,forUpgrade:this.forUpgrade});
+                    }
+                });
+                const sessionId = localStorage.getItem('sessionId');
+                send(this.webSocket,{
+                    sessionId,
+                    action:'showMsg',
+                    title,
+                    message
+                });
             }catch(error){
                 console.error('Error processing payment:', error);
                 failCallback();
