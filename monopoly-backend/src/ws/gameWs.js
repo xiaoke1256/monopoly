@@ -132,3 +132,7 @@ export const listenBankruptMsg = createWsHandle(acceptBankruptWs,'bankruptWs')
 const successWs = {};
 
 export const listenSuccessMsg = createWsHandle(successWs,'successWs')
+
+const payRentWs = {};
+
+export const listenPayRentMsg = createWsHandle(payRentWs,'payRentWs')

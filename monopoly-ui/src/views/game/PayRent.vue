@@ -28,6 +28,7 @@ import { Button } from 'view-ui-plus';
 import CashBoxModal from './CashBoxModal.vue';
 import Bankrupt from './Bankrupt.vue';
 import { payRent,getPayRentEvent,hasRolePermission } from '../../api/gameApi.js'
+import { createWebSocket, closeWebSocket,send } from '../../util/socketUtils.js'
 
 export default {
     name: 'PayRentComponent',
@@ -43,6 +44,7 @@ export default {
     },
     data(){
         return {
+            webSocket: undefined,
             bankruptPlayerIndexs:[],
             hasPermission:false,
             cell:{},
@@ -52,6 +54,19 @@ export default {
     },
     async mounted(){
         console.log("mounted");
+        this.webSocket = createWebSocket('/ws/game/payRent',
+            (data)=>{
+                const message = data.message || '支付成功';
+                if (data.action==='showMsg' ){
+                    this.$Modal.success({
+                        title: '支付成功',
+                        content: message,
+                    });
+                }else if(data.action==='closeMsg'){
+                    this.$Modal.remove();
+                }
+            }
+        );
         this.payAmount = this.rentAmount;
         const eventInfo = await getPayRentEvent({playerIndex:this.playerIndex});
         this.cell = eventInfo.cell;
@@ -71,8 +86,19 @@ export default {
                     title: '支付成功',
                     content: message,
                     onOk: () => {
+                        send(this.webSocket,{
+                            sessionId,
+                            action:'closeMsg',
+                            message
+                        });
                         this.$emit('confirm', { action, currentPlayerIndex, currentPlayerUserId, isWaiting }); 
                     }
+                });
+                const sessionId = localStorage.getItem('sessionId');
+                send(this.webSocket,{
+                    sessionId,
+                    action:'showMsg',
+                    message
                 });
             }).catch((err)=>{
                 console.error(err);
@@ -95,7 +121,10 @@ export default {
         isBankrupt(){
             return this.bankruptPlayerIndexs.includes(this.playerIndex)
         },
-    }
+    },
+    unmounted(){
+        closeWebSocket(this.webSocket);
+    },
 }
 </script>
 <style lang="scss" scoped>
