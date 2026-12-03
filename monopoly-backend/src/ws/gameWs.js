@@ -140,3 +140,7 @@ export const listenPayRentMsg = createWsHandle(payRentWs,'payRentWs')
 const payForPropertyWs = {};
 
 export const listenPayForPropertyMsg = createWsHandle(payForPropertyWs,'payForPropertyWs')
+
+const questionWs = {};
+
+export const listenQuestionMsg = createWsHandle(questionWs,'questionWs')
