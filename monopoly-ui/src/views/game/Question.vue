@@ -8,7 +8,7 @@
     </div>
   </div>
   <div class="action-buttons">
-        <Button v-for="(option, index) in options" :key="index" size="large" :disabled="!hasPermission" @click="selectOption(option)">{{ option }}</Button>
+        <Button v-for="(option, index) in options" :key="index" size="large" :disabled="!hasPermission" :style="optionStyle(option)" @click="selectOption(option)">{{ option }}</Button>
   </div>
   <CashBoxModal :otherPlayerIndex="-1" :yourPlayerIndex="playerIndex" :payAmount="-reward" @confirmPay="pay" ref="cashBoxModal" />
 </template>
@@ -61,6 +61,8 @@ export default {
                     }
                 }else if(data.action==='closeMsg'){
                     this.$Modal.remove();
+                }else if(data.action==='selected'){
+                    this.selectedOption = data.selectedOption;
                 }
             }
         );
@@ -80,6 +82,11 @@ export default {
     methods: {
         selectOption(option) {
             this.selectedOption = option;
+            send(this.webSocket,{
+                sessionId: localStorage.getItem('sessionId'),
+                action:'selected',
+                selectedOption:option
+            });
             if (option === this.correctOption) {
                 this.$Modal.success({
                     title: `恭喜你答对了！，请领取${this.reward}文奖励！`,
@@ -100,7 +107,7 @@ export default {
             } else {
                 // Handle incorrect answer
                 this.$Modal.error({
-                    title: '很遗憾，答错了！',
+                    title: `很遗憾，答错了！正确答案是：“${this.correctOption}”`,
                     onOk: () => {
                         // 消费掉错误的消息
                         answerQuestion({
@@ -128,7 +135,7 @@ export default {
                     sessionId: localStorage.getItem('sessionId'),
                     action:'showMsg',
                     level:'error',
-                    message:`很遗憾，答错了！`
+                    message:`很遗憾，答错了！正确答案是：“${this.correctOption}”`
                 });
             }
         },
@@ -177,6 +184,23 @@ export default {
                     message:`领取失败！`
                 });
             });
+        },
+        optionStyle(option){
+            if (this.selectedOption === option) {
+                if (option === this.correctOption) {
+                    return {
+                        borderColor: '#67C23A',
+                        fontWeight: 'bold'
+                    };
+                } else {
+                    return {
+                        borderColor: '#F56C6C',
+                        fontWeight: 'bold'
+                    };
+                }
+            } else {
+                return {};
+            }
         }
     }
 };
