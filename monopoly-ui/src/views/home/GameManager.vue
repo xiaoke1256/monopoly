@@ -5,15 +5,11 @@
         <TabPane label="恢复游戏">
           <h1 class="title">🎲 请选择一个游戏开始您的冒险</h1>
           <div class="select-wrapper">
-            <select
-              v-model="selected"
-              class="game-select"
-              size="8"
-            >
-              <option v-for="game in games" :key="game._id" :value="game._id">
+            <RadioGroup v-model="selected"  vertical>
+              <Radio v-for="game in games" :key="game._id" :label="game._id">
                 {{ game.name }}（{{ formatDate(game.updatedAt) }}）
-              </option>
-            </select>
+              </Radio>
+            </RadioGroup>
           </div>
           <div class="actions">
             <Button type="primary" size="large" long :loading="loading" @click="startGame">开始游戏</Button>

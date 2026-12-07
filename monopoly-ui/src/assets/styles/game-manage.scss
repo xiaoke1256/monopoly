@@ -1,5 +1,5 @@
 .game-manager-container {
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -8,10 +8,14 @@
 
 .game-manager-card {
   width: 480px;
+  max-height: 80vh;
   padding: 40px;
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
 }
 
 .title {
@@ -23,6 +27,8 @@
 
 .select-wrapper {
   margin-bottom: 24px;
+  height: calc(100% - 300px);
+  overflow-y: auto;
 }
 
 .game-select {
