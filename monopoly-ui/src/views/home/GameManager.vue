@@ -141,11 +141,9 @@ export default {
       }
       this.loading = true;
       try {
-        const result = await startExistGame({ gameId: this.selected });
-        if (result.success) {
-          this.$Message.success('正在进入游戏...');
-          this.$router.push('/game');
-        }
+        await startExistGame({ gameId: this.selected });
+        this.$Message.success('正在进入游戏...');
+        this.$router.push('/game');
       } finally {
         this.loading = false;
       }
@@ -176,11 +174,9 @@ export default {
 
       try {
         this.loading = true;
-        const result = await createGame({...this.createForm,players});
-        if (result.success) {
-          this.$Message.success('正在进入游戏...');
-          this.$router.push('/game');
-        }
+        await createGame({...this.createForm, players});
+        this.$Message.success('正在进入游戏...');
+        this.$router.push('/game');
       } finally {
         this.loading = false;
       }

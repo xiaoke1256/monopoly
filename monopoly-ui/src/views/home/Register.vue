@@ -84,28 +84,21 @@ export default {
           nickname: this.form.nickname,
           password: this.form.password,
         });
-        if (res.success) {
-          // 注册成功后自动登录
-          localStorage.setItem('token', res.data.token);
-          localStorage.setItem('sessionId', res.data.sessionId);
-          localStorage.setItem('userInfo', JSON.stringify(res.data.user));
-          this.$Message.success('注册成功，欢迎加入！');
-          
-          if(this.redirect){
-            this.$router.push(this.redirect);
-            return;
-          }else{
-            //跳转到选择游戏的画面
-            this.$router.push('/gameManage');
-          }
-          
-        } else {
-          this.$Message.error(res.message || '注册失败');
+        // 拦截器已解包，res 就是后端 data 本身
+        localStorage.setItem('token', res.token);
+        localStorage.setItem('sessionId', res.sessionId);
+        localStorage.setItem('userInfo', JSON.stringify(res.user));
+        this.$Message.success('注册成功，欢迎加入！');
+        
+        if(this.redirect){
+          this.$router.push(this.redirect);
+          return;
+        }else{
+          //跳转到选择游戏的画面
+          this.$router.push('/gameManage');
         }
       } catch (err) {
-        if (err && err.message) {
-          this.$Message.error(err.message);
-        }
+        this.$Message.error(err?.message || '注册失败');
       } finally {
         this.loading = false;
       }

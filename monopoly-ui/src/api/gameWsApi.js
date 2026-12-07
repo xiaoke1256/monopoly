@@ -2,12 +2,9 @@ import axios from '@/axios';
 
 export const sendStartDice = async () => {
     try {
-        const response = await axios.post('/game/ws/sendStartDice');
-        return response.data;
+        return await axios.post('/game/ws/sendStartDice');
     } catch (error) {
-        console.error('Error send start dice msg for message:', error);
+        console.error('Error send start dice msg:', error);
         throw error;
     }
 }
-
-

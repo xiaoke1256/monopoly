@@ -1,9 +1,25 @@
 import { getCurrentUser } from "../utils/security.js";
 import Log from '../models/Logs.js';
+import { success, fail } from '../utils/response.js';
 
 export const saveLog = async (req, res)=>{
-    const {sessionId, id:userId} = getCurrentUser(req)||{};
-    const {logContent,level='info'} = req.body
-    const log = await Log.create({sessionId,userId,logContent,level});
-    return res.json({success:true});
+    try {
+        const {sessionId, id:userId} = getUserInfo(req)||{};
+        const {logContent,level='info'} = req.body;
+        const log = await Log.create({sessionId,userId,logContent,level});
+        return success(res, { logId: log._id });
+    } catch (error) {
+        console.error('Error saving log:', error);
+        return fail(res, 'INTERNAL_ERROR', error.message, 500);
+    }
+};
+
+const getUserInfo = (req) => {
+    try {
+        const user = getCurrentUser(req);
+        return user;
+    } catch (error) {
+        console.error('Error getting user info:', error);
+        return null;
+    }
 }

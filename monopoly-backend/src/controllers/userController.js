@@ -5,6 +5,7 @@ import User from '../models/User.js';
 import Game from '../models/Game.js';
 import Session from '../models/Session.js';
 import {JWT_SECRET,SESSION_TTL_MS} from '../config/securityConfig.js';
+import { success, fail } from '../utils/response.js';
 
 // 创建会话的工具函数
 async function createSession(userId,gameId) {
@@ -22,13 +23,13 @@ export const register = async (req, res) => {
 
     // 校验必填
     if (!username || !password || !nickname) {
-      return res.status(400).json({ success: false, message: '用户名、密码、昵称均为必填项' });
+      return fail(res, 'VALIDATION_ERROR', '用户名、密码、昵称均为必填项', 400);
     }
 
     // 检查用户是否存在
     const existingUser = await User.findOne({ username });
     if (existingUser) {
-      return res.status(400).json({ success: false, message: '该用户名已被注册' });
+      return fail(res, 'USER_EXISTS', '该用户名已被注册', 400);
     }
 
     // 加密密码
@@ -51,18 +52,14 @@ export const register = async (req, res) => {
       { expiresIn: '7d' }
     );
 
-    res.status(201).json({
-      success: true,
-      message: '注册成功',
-      data: {
-        token,
-        sessionId,
-        user: { id: user._id, username: user.username, nickname: user.nickname },
-      },
-    });
+    return success(res, {
+      token,
+      sessionId,
+      user: { id: user._id, username: user.username, nickname: user.nickname },
+    }, 201);
   } catch (error) {
     console.error('Register error:', error);
-    res.status(500).json({ success: false, message: '服务器内部错误' });
+    return fail(res, 'INTERNAL_ERROR', '服务器内部错误', 500);
   }
 };
 
@@ -72,19 +69,19 @@ export const login = async (req, res) => {
     const { username, password, roomNo } = req.body;
 
     if (!username || !password) {
-      return res.status(400).json({ success: false, message: '用户名和密码均为必填项' });
+      return fail(res, 'VALIDATION_ERROR', '用户名和密码均为必填项', 400);
     }
 
     // 查找用户
     const user = await User.findOne({ username });
     if (!user) {
-      return res.status(400).json({ success: false, message: '用户名或密码错误' });
+      return fail(res, 'CREDENTIALS_ERROR', '用户名或密码错误', 400);
     }
 
     // 校验密码
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(400).json({ success: false, message: '用户名或密码错误' });
+      return fail(res, 'CREDENTIALS_ERROR', '用户名或密码错误', 400);
     }
 
     let gameId = null;
@@ -92,7 +89,7 @@ export const login = async (req, res) => {
       // 检查房间号是否存在
       const game = await Game.findOne({ roomNo });
       if (!game) {
-        return res.status(400).json({ success: false, message: '无效的房间号' });
+        return fail(res, 'INVALID_ROOM_NO', '无效的房间号', 400);
       }
       gameId = game._id;
     }
@@ -107,18 +104,14 @@ export const login = async (req, res) => {
       { expiresIn: '7d' }
     );
 
-    res.status(200).json({
-      success: true,
-      message: '登录成功',
-      data: {
-        token,
-        sessionId,
-        gameId,
-        user: { id: user._id, username: user.username, nickname: user.nickname },
-      },
+    return success(res, {
+      token,
+      sessionId,
+      gameId,
+      user: { id: user._id, username: user.username, nickname: user.nickname },
     });
   } catch (error) {
     console.error('Login error:', error);
-    res.status(500).json({ success: false, message: '服务器内部错误' });
+    return fail(res, 'INTERNAL_ERROR', '服务器内部错误', 500);
   }
 };

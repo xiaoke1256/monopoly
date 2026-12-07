@@ -1,11 +1,13 @@
 import Map from '../models/Map.js';
+import { success, fail } from '../utils/response.js';
 
 const getAllMaps = async (req, res) => {
     try {
         const maps = await Map.find();
-        return res.json({ maps });
+        return success(res, { maps });
     } catch (error) {
-        return res.status(500).json({ error: error.message });
+        console.error('Error fetching all maps:', error);
+        return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };
 
@@ -13,11 +15,12 @@ const getMapById = async (req, res) => {
     try {
         const map = await Map.findById(req.params.id);
         if (!map) {
-            return res.status(404).json({ message: 'Map not found' });
+            return fail(res, 'MAP_NOT_FOUND', 'Map not found', 404);
         }
-        return res.json({ map });
+        return success(res, { map });
     } catch (error) {
-        return res.status(500).json({ error: error.message });
+        console.error('Error fetching map by id:', error);
+        return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };
 
@@ -25,11 +28,12 @@ const getDefaultMap = async (req, res) => {
     try {
         const map = await Map.findOne();
         if (!map) {
-            return res.status(404).json({ message: 'Map not found, please initialize first' });
+            return fail(res, 'MAP_NOT_FOUND', 'Map not found, please initialize first', 404);
         }
-        return res.json({ map });
+        return success(res, { map });
     } catch (error) {
-        return res.status(500).json({ error: error.message });
+        console.error('Error fetching default map:', error);
+        return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };
 

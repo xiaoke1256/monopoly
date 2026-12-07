@@ -5,6 +5,7 @@ import TempRoomNo from '../models/TempRoomNo.js';
 import Map from '../models/Map.js';
 import { sendToInviter,sendToInvitee } from "../ws/gameManageWs.js";
 import {SESSION_TTL_MS} from '../config/securityConfig.js';
+import { success, fail } from '../utils/response.js';
 
 async function getGamesByUserId(userId) {
   const games = Game.find({$or:[{players:{$elemMatch:{userId}}},{observers:{$elemMatch:{$eq:userId}}}]},{ name: 1, _id: 1,roomNo:1,createdAt:1,updatedAt:1 }).sort({ updatedAt: -1 });
@@ -21,20 +22,15 @@ export const getValidGames = async (req, res) => {
     //console.log("sessionId, userId:",sessionId, userId);
     const session = await Session.findOne({ sessionId, userId });
     if (!session) {
-      return res.status(401).json({ success: false, message: '会话已失效，请重新登录' });
+      return fail(res, 'SESSION_EXPIRED', '会话已失效，请重新登录', 401);
     }
 
     const games = await getGamesByUserId(userId);
 
-    res.status(200).json({
-      success: true,
-      data: {
-        games
-      },
-    });
+    return success(res, { games });
   } catch (error) {
     console.error('getValidGames error:', error);
-    res.status(500).json({ success: false, message: '服务器内部错误' });
+    return fail(res, 'INTERNAL_ERROR', '服务器内部错误', 500);
   }
 }
 
@@ -45,14 +41,14 @@ export const startExistGame = async (req, res) => {
     console.log("sessionId, userId:",sessionId, userId);
     const session = await Session.findOne({ sessionId, userId });
     if (!session) {
-      return res.status(401).json({ success: false, message: '会话已失效，请重新登录' });
+      return fail(res, 'SESSION_EXPIRED', '会话已失效，请重新登录', 401);
     }
 
     const { gameId } = req.body;
 
     session.gameId = gameId;
     await session.save();
-    return res.json({ success: true, message: '保存成功' });
+    return success(res, { message: '保存成功' });
 }
 
 const randomRoomNo = ()=>{
@@ -65,7 +61,7 @@ export const generateRoomNo = async (req, res)=>{
   const roomNo = randomRoomNo();
   const tempRoomNo = await TempRoomNo.create({roomNo,createByUserId:userId,createBySessionId:sessionId});
   console.log("tempRoomNo:",tempRoomNo);
-  return res.json({ success: true, message: '生成了新的房间号。',roomNo });
+  return success(res, { roomNo, message: '生成了新的房间号。' });
 }
 
 export const createGame = async (req, res) => {
@@ -73,7 +69,7 @@ export const createGame = async (req, res) => {
   const { sessionId, id:userId} = user;
   const session = await Session.findOne({ sessionId, userId });
   if (!session) {
-    return res.status(401).json({ success: false, message: '会话已失效，请重新登录' });
+    return fail(res, 'SESSION_EXPIRED', '会话已失效，请重新登录', 401);
   }
 
   //roomNo 是由页面传入的一个随机数
@@ -86,7 +82,7 @@ export const createGame = async (req, res) => {
   const map = await Map.findById(mapId);
 
   if(!playersTemp||playersTemp.lenth==0){
-    return res.status(400).json({ success: false, message: '一场游戏必须要有一个玩家' });
+    return fail(res, 'VALIDATION_ERROR', '一场游戏必须要有一个玩家', 400);
   }
 
   const roomNo = roomNoTemp?roomNoTemp:randomRoomNo()
@@ -94,14 +90,12 @@ export const createGame = async (req, res) => {
 
   const players = playersTemp.map((player)=>{
     const {roleId,userId:playerUserId} = player;
-    //const userId = new mongoose.Types.ObjectId(userIdStr);
-    //console.log("map:",map);
     if (!playerUserId) {
-      return res.status(400).json({ success: false, message: '必须为每个角色指定一个用户' });
+      return fail(res, 'VALIDATION_ERROR', '必须为每个角色指定一个用户', 400);
     }
     const role = map.roles.filter((role)=>role.roleId===roleId)[0];
     if(!role){
-      return res.status(400).json({ success: false, message: '所选角色不存在' });
+      return fail(res, 'ROLE_NOT_FOUND', '所选角色不存在', 400);
     }
     return {...role,userId:playerUserId,money:map.defaultMoney}
   });
@@ -111,7 +105,6 @@ export const createGame = async (req, res) => {
   const cells = map.cells.map(cell=>{return {...cell,level:1}});
 
   const expiresAt = new Date(new Date().getTime() + SESSION_TTL_MS);
-  //console.log("cells:",cells);
 
   const game = await Game.create({...map,cells,name,mapId,roomNo,players,observers,expiresAt });
   
@@ -138,7 +131,7 @@ export const createGame = async (req, res) => {
     }
   );
 
-  return res.json({ success: true, message: '游戏创建成功' });
+  return success(res, { message: '游戏创建成功' });
 }
 
 export const getGameInfoByTempRoomNo = async (req, res) => {
@@ -149,7 +142,7 @@ export const getGameInfoByTempRoomNo = async (req, res) => {
   //检查该roomNo是否存在
   const tempRoomNo = await TempRoomNo.findOne({roomNo});
   if(!tempRoomNo){
-    return res.status(400).json({ success: false, message: '无效邀请码' });
+    return fail(res, 'INVALID_INVITE_CODE', '无效邀请码', 400);
   }
   // 发送ws获取游戏信息
   return await new Promise((resolve, reject) => {
@@ -158,7 +151,7 @@ export const getGameInfoByTempRoomNo = async (req, res) => {
         sessionId: sessionId
       }),
       (response)=>{
-        resolve(res.json({ success: true, message: '获取成功',data: response.data})) ;
+        resolve(success(res, { message: '获取成功', data: response.data }));
       }
     );
   });
@@ -174,7 +167,7 @@ export const postPayerToInviter = async (req, res) => {
   //检查该roomNo是否存在
   const tempRoomNo = await TempRoomNo.findOne({roomNo});
   if(!tempRoomNo){
-    return res.status(400).json({ success: false, message: '无效邀请码' });
+    return fail(res, 'INVALID_INVITE_CODE', '无效邀请码', 400);
   }
 
   //发送给邀请者的前端
@@ -187,7 +180,7 @@ export const postPayerToInviter = async (req, res) => {
         player: {roleId,userId,nickname}
       }),
       (response)=>{
-        resolve(res.json({ success: true, message: '添加成功',data: response.data})) ;
+        resolve(success(res, { message: '添加成功', data: response.data }));
       }
     );
   });

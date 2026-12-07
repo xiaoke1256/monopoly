@@ -2,64 +2,56 @@ import axios from '@/axios';
 
 export const getValidGames = async ()=>{
     try {
-        const response = await axios.get(`/gameManage/validGames`);
-        return response.data.data.games;
+        const data = await axios.get(`/gameManage/validGames`);
+        return data.games;
     } catch (error) {
-        console.error('Error fetching map:', error);
+        console.error('Error fetching valid games:', error);
         throw error;
     }
 }
 
 export const startExistGame = async ({gameId})=>{
     try {
-        const response = await axios.post(`/gameManage/startExistGame`,{
-            gameId
-        });
-        return response.data;
+        return await axios.post(`/gameManage/startExistGame`,{ gameId });
     } catch (error) {
-        console.error('Error start game:', error);
+        console.error('Error starting game:', error);
         throw error;
     }
 };
 
 export const createGame = async (form)=>{
     try {
-        const response = await axios.post(`/gameManage/createGame`,form);
-        return response.data;
+        return await axios.post(`/gameManage/createGame`, form);
     } catch (error) {
-        console.error('Error start game:', error);
+        console.error('Error creating game:', error);
         throw error;
     }
 }
 
 export const generateRoomNo = async ()=>{
     try {
-        const response = await axios.post('/gameManage/generateRoomNo');
-        return response?.data?.roomNo;
+        const data = await axios.post('/gameManage/generateRoomNo');
+        return data.roomNo;
     } catch (error) {
-        console.error('Error generate roomNo:', error);
+        console.error('Error generating roomNo:', error);
         throw error;
     }
 }
 
 export const getGameInfoByTempRoomNo = async (roomNo)=>{
     try {
-        const response = await axios.get(`/gameManage/gameInfoByTempRoomNo?roomNo=${roomNo}`);
-        return response?.data;
+        return await axios.get(`/gameManage/gameInfoByTempRoomNo?roomNo=${roomNo}`);
     } catch (error) {
-        console.error('Error get game info:', error);
+        console.error('Error getting game info:', error);
         throw error;
     }
 }
 
 export const postPayerToInviter = async ({roomNo,roleId,mapId})=>{
     try {
-        const response = await axios.post(`/gameManage/invite/payer`,{
-            roomNo,roleId,mapId
-        });
-        return response?.data;
+        return await axios.post(`/gameManage/invite/payer`,{ roomNo, roleId, mapId });
     } catch (error) {
-        console.error('Error post player:', error);
+        console.error('Error posting player:', error);
         throw error;
     }
 }

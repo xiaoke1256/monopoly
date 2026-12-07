@@ -65,31 +65,25 @@ export default {
         if (!valid) return;
         this.loading = true;
         const res = await login(this.form);
-        if (res.success) {
-          // 保存 sessionId 和用户信息
-          localStorage.setItem('token', res.data.token);
-          localStorage.setItem('sessionId', res.data.sessionId);
-          localStorage.setItem('userInfo', JSON.stringify(res.data.user));
-          this.$Message.success('登录成功');
-          //跳转向游戏选择页面
-          if (res.data.gameId) {
-            this.$router.push(`/game`);
-            return;
-          }
-          if(this.redirect){
-            this.$router.push(this.redirect);
-            return;
-          }else {
-            this.$router.push('/gameManage');
-            return;
-          }
-        } else {
-          this.$Message.error(res.message || '登录失败');
+        // 拦截器已解包，res 就是后端 data 本身
+        localStorage.setItem('token', res.token);
+        localStorage.setItem('sessionId', res.sessionId);
+        localStorage.setItem('userInfo', JSON.stringify(res.user));
+        this.$Message.success('登录成功');
+        //跳转向游戏选择页面
+        if (res.gameId) {
+          this.$router.push(`/game`);
+          return;
+        }
+        if(this.redirect){
+          this.$router.push(this.redirect);
+          return;
+        }else {
+          this.$router.push('/gameManage');
+          return;
         }
       } catch (err) {
-        if (err && err.message) {
-          this.$Message.error(err.message);
-        }
+        this.$Message.error(err?.message || '登录失败');
       } finally {
         this.loading = false;
       }

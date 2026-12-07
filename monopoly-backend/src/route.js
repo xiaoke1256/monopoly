@@ -4,11 +4,12 @@ import gameRouter from './routes/gameRoute.js';
 import userRouter from './routes/userRoute.js';
 import gameManageRouter from './routes/gameManageRoute.js';
 import systemRouter from './routes/systemRoute.js';
+import { success } from './utils/response.js';
 
 const webRouter = new Router();
 
 webRouter.get('/', (req, res) => {
-  res.json({ message: 'Monopoly Server Running' });
+  success(res, { message: 'Monopoly Server Running' });
 });
 
 webRouter.use('/map', mapRouter);

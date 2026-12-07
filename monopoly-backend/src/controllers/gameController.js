@@ -5,18 +5,18 @@ import { getCurrentSession,getCurrentUser } from "../utils/security.js";
 import { sleep } from "../utils/concurrency.js";
 import { sendDiceWsMsg } from "../ws/gameWs.js";
 import {SESSION_TTL_MS} from '../config/securityConfig.js';
+import { success, fail } from '../utils/response.js';
 
 const getCurrentMap = async (req, res) => {
     try {
         const game = await queryCurrentGame(req);
         if (!game) {
-            return res.status(404).json({ message: 'Map not found, please initialize first' });
+            return fail(res, 'MAP_NOT_FOUND', 'Map not found, please initialize first', 404);
         }
-        const cells = game.cells;
-        return res.json({ cells });
+        return success(res, { cells: game.cells });
     } catch (error) {
         console.error('Error fetching current map:', error);
-        return res.status(500).json({ error: error.message });
+        return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };
 
@@ -54,16 +54,16 @@ const movePlayer = async (req, res ) => {
                 const game = await queryCurrentGame(req);
                 if (game.playerStatus === 'arrive-cell'){
                     const player = game.players[playerIndex];
-                    return res.json({ newPosition: player.position });
+                    return success(res, { newPosition: player.position });
                 }
                 counter--;
             }
             throw new Error("长时间没有收到move的反馈");
         }
-        return res.json({ newPosition: player.position });
+        return success(res, { newPosition: player.position });
     } catch (error) {
         console.error('Error moving player:', error);
-        return res.status(500).json({ error: error.message });
+        return fail(res, 'MOVE_ERROR', error.message, 500);
     }
 }
 
@@ -72,7 +72,6 @@ const queryCurrentGame = async (req)=> {
 
     if(!session.gameId){
         throw new Error("还未选择游戏");
-        //return res.status(400).json({ message:'未选择游戏.' });
     }
 
     const game = await Game.findById(session.gameId);
@@ -89,20 +88,20 @@ const queryCurrentGame = async (req)=> {
 const getCurrentGame = async (req, res) => {
     try {
         const game = await queryCurrentGame(req);
-        return res.json({ game });
+        return success(res, { game });
     } catch (error) {
         console.error('Error fetching current game:', error);
-        return res.status(500).json({ error: error.message });
+        return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };
 
 const getCurrentRoomNo = async (req, res) => {
     try {
         const game = await queryCurrentGame(req);
-        return res.json({ roomNo: game.roomNo });
+        return success(res, { roomNo: game.roomNo });
     } catch (error) {
         console.error('Error fetching current room number:', error);
-        return res.status(500).json({ error: error.message });
+        return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };
 
@@ -116,17 +115,17 @@ const hasRoleOperPermission = async (req, res) => {
     const currentPlayer = game.players[currentPlayerIndex];
     const userId = userInfo.id;
     console.log("userId:",String(userId),"currentPlayer.userId:",String(currentPlayer.userId));
-    return res.json({hasPermission:(String(currentPlayer.userId) === String(userId))});
+    return success(res, { hasPermission: (String(currentPlayer.userId) === String(userId)) });
 }
 
 const getPlayers = async (req, res) => {
     const game = await queryCurrentGame(req);
-    return res.json({players:game.players});
+    return success(res, { players: game.players });
 }
 
 const getCurrentPlayerIndex = async (req, res) => {
     const game = await queryCurrentGame(req);
-    return res.json({currentPlayerIndex:game.currentPlayerIndex});
+    return success(res, { currentPlayerIndex: game.currentPlayerIndex });
 }
 
 const getPlayerInfo = async (req, res) => {
@@ -134,15 +133,15 @@ const getPlayerInfo = async (req, res) => {
     const {playerIndex} = req.params;
     const game = await queryCurrentGame(req);
     const player = game.players[playerIndex];
-    return res.json({player});
+    return success(res, { player });
 }
 
 const getCurrentDice = async(req, res)=> {
     const game = await queryCurrentGame(req);
     if(game){
-        return res.json({ dice:game.currentDice });
+        return success(res, { dice: game.currentDice });
     }
-    return res.status(404).json({ message: 'No current game found' });
+    return fail(res, 'NO_GAME', 'No current game found', 404);
 }
 
 const dice = async (req, res)=>{
@@ -153,7 +152,7 @@ const dice = async (req, res)=>{
     if(game){
         //检查是否有权限
         if(game.playerStatus !== 'before-dice'){
-            return res.status(400).json({ success:false,message:'游戏状态错误',playerStatus:game.playerStatus });
+            return fail(res, 'GAME_STATE_ERROR', '游戏状态错误', 400);
         }
         game.currentDice = diceResult;
         game.playerStatus = 'after-dice';
@@ -162,7 +161,7 @@ const dice = async (req, res)=>{
         const msg = JSON.stringify({action:'diced',message:'掷骰子完成',sessionId});
         sendDiceWsMsg(game._id,msg)
     }
-    return res.json({ dice:diceResult });
+    return success(res, { dice: diceResult });
 }
 
 /* 掷骰子以后的处理 */
@@ -367,10 +366,10 @@ const getMoney = async (req, res) => {
     try {
         const game = await queryCurrentGame(req);  
         const money = game.players[playerIndex].money || {};
-        return res.json({ money });
+        return success(res, { money });
     } catch (error) {
         console.error('Error fetching player money:', error);
-        return res.status(500).json({ error: error.message });
+        return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 }
 
@@ -388,30 +387,30 @@ const onArrived = async (req, res) => {
             console.log("event.actionType:",event.actionType);
             if( 'payRent' === event.actionType ){  
                 const owner = game.players.map((p,index) =>  ({ ...(p.toObject({ getters: true })), index }) ).find(p => String(p.id) === String(cell.owner));
-                return res.json({...event.toObject({ getters: true }),cell,owner,rentAmount:event.payAmount});    
+                return success(res, {...event.toObject({ getters: true }), cell, owner, rentAmount: event.payAmount});
             }
-            return res.json({...event.toObject({ getters: true }),cell});
+            return success(res, {...event.toObject({ getters: true }), cell});
         }else if(currentPlayer.waitingRound>0){//需要暂停一轮
             //TODO 这里有重复创建event的风险。
             const event = {actionType: 'showMessage', messageType:'waiting', message: `暂停中。剩余${currentPlayer.waitingRound-1}轮`};
             game.events.push(event);
             await game.save();
             const cell = game.cells[event.cellPosition];
-            return res.json({...event,cell});
+            return success(res, {...event, cell});
         } else if(game.playerStatus === 'arrive-cell'){
             game.playerStatus = 'completed';//其他情况就视为完成了业务
             await game.save();
-            return res.json({ actionType: 'nothing', playerStatus:game.playerStatus });
+            return success(res, { actionType: 'nothing', playerStatus: game.playerStatus });
         } else {
             if(game.playerStatus !== 'completed'){
                 console.warn('only arrive-cell & completed status can call this method.');
             }
-            return res.json({ actionType: 'nothing', playerStatus:game.playerStatus });
+            return success(res, { actionType: 'nothing', playerStatus: game.playerStatus });
         }
 
     } catch (error) {
         console.error('Error occurred after player move:', error);
-        return res.status(500).json({ error: error.message });
+        return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }  
 };
 
@@ -421,15 +420,15 @@ const getCurrentQuestion = async (req, res) => {
         if( game.events && game.events.length>0 ){
             const event = game.events[0];
             if(event.actionType !== 'question'){
-                return res.status(400).json({ message: 'the actionType must be question!' });
+                return fail(res, 'INVALID_ACTION', 'the actionType must be question!', 400);
             }
-            return res.json(event.question.toObject({ getters: true }));
+            return success(res, event.question.toObject({ getters: true }));
         }else{
-            return res.status(404).json({ message: 'No current question found' });
+            return fail(res, 'NO_QUESTION', 'No current question found', 404);
         }
     } catch (error) {
         console.error('Error fetching current question:', error);
-        return res.status(500).json({ error: error.message });
+        return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 }
 
@@ -456,7 +455,7 @@ const canBankrupt = (game)=>{
             }
             const player = game.players[playerIndex];
             if(totalAmt(player.money)<payAmount){
-                bankruptPlayer.push({playerIndex,payAmount,totalCash:totalAmt(player.money)});
+                bankruptPlayers.push({playerIndex,payAmount,totalCash:totalAmt(player.money)});
             }
         }
         return bankruptPlayers
@@ -470,17 +469,17 @@ const getCurrentChance = async (req, res) => {
         if( game.events && game.events.length>0 ){
             const event = game.events[0];
             if(event.actionType !== 'getChance'){
-                return res.status(400).json({ message: 'the actionType must be chance!' });
+                return fail(res, 'INVALID_ACTION', 'the actionType must be chance!', 400);
             }
             // 检查是否会照成某玩家破产
             const bankruptPlayerIndexs = canBankrupt(game).map(p=>p.playerIndex);
-            return res.json({...event.chance.toObject({ getters: true }),bankruptPlayerIndexs});
+            return success(res, {...event.chance.toObject({ getters: true }), bankruptPlayerIndexs});
         }else{
-            return res.status(404).json({ message: 'No current question found' });
+            return fail(res, 'NO_CHANCE', 'No current question found', 404);
         }
     } catch (error) {
         console.error('Error fetching current question:', error);
-        return res.status(500).json({ error: error.message });
+        return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 }
 
@@ -490,12 +489,12 @@ const consumeChance = async (req, res) => {
     const currentPlayer = game.players[game.currentPlayerIndex];
     
     if(game.events.length===0){
-        return res.status(400).json({ message: 'No chance to consume' });
+        return fail(res, 'NO_CHANCE', 'No chance to consume', 400);
     }
 
     const event = game.events[0];
     if(event.actionType !== 'getChance'){
-        return res.status(400).json({ message: 'No chance to consume' });
+        return fail(res, 'INVALID_ACTION', 'No chance to consume', 400);
     }
 
     const chance = event.chance;
@@ -504,7 +503,7 @@ const consumeChance = async (req, res) => {
     if(chance.payments && chance.payments.length>0){
         const payment = chance.payments.filter((p)=>!p.isPaid&&p.playerIndex==payerIndex)[0];
         if(!payment){
-            return res.status(400).json({ message: `payerIndex is invalid:${payerIndex}`});
+            return fail(res, 'INVALID_PAYER', `payerIndex is invalid:${payerIndex}`, 400);
         }
         const {playerIndex,payAmount} = payment;
         const payer = game.players[playerIndex];
@@ -517,7 +516,7 @@ const consumeChance = async (req, res) => {
         await game.save();
     }
 
-    return res.json(ret);
+    return success(res, ret);
 
 };
 
@@ -528,7 +527,7 @@ const answerQuestion = async (req, res) => {
         if( game.events && game.events.length>0 ){
             const event = game.events.shift();
             if(event.actionType !== 'question'){
-                return res.status(400).json({ message: 'the actionType must be question!' });
+                return fail(res, 'INVALID_ACTION', 'the actionType must be question!', 400);
             }
             const question = event.question;
             const {selectedOption,yourSelectedMoney,otherSelectedMoney} = req.body;
@@ -536,18 +535,18 @@ const answerQuestion = async (req, res) => {
                 // Correct answer
                 pay(game.players[game.currentPlayerIndex], null, yourSelectedMoney, otherSelectedMoney, -question.reward);
                 game.save();
-                return res.json({ message: 'Correct answer! You have been rewarded.', reward: question.reward });
+                return success(res, { message: 'Correct answer! You have been rewarded.', reward: question.reward });
             }else{
                 // Incorrect answer
                 game.save();
-                return res.json({ message: 'Incorrect answer!' });
+                return success(res, { message: 'Incorrect answer!' });
             }
         }else{
-            return res.status(404).json({ message: 'No current question found' });
+            return fail(res, 'NO_QUESTION', 'No current question found', 404);
         }
     } catch (error) {
         console.error('Error fetching current question:', error);
-        return res.status(500).json({ error: error.message });
+        return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 }
 
@@ -569,11 +568,11 @@ const nextPlayerIndex = (game)=>{
 const endTurn = async (req, res) => {
     const game = await queryCurrentGame(req); 
     if ( game.playerStatus == 'after-dice' ) {
-        return res.status(400).json({ message: '状态错误，仅completed状态才可以调用endTurn.',playerStatus:game.playerStatus });
+        return fail(res, 'GAME_STATE_ERROR', '状态错误，仅completed状态才可以调用endTurn.', 400);
     }
     //  'arrive-cell' 表示刚到达cell还没经行相关业务处理
     if (game.playerStatus == 'arrive-cell') {
-        return res.status(400).json({ message: '相关业务还没处理完' });
+        return fail(res, 'GAME_STATE_ERROR', '相关业务还没处理完', 400);
     }
 
     //如果 game.playerStatus 是 'before-dice'，则说明endTurn已经被调用过了
@@ -589,10 +588,10 @@ const endTurn = async (req, res) => {
     //是否结束游戏？
     const isGameOver = game.players.filter((player)=>!player.isBankrupt).length<=1
     if (currentPlayer.waitingRound>0){
-        return res.json({ action: 'endTurn', message: 'Turn ended', isWaiting:true, isGameOver , currentPlayerIndex: game.currentPlayerIndex,currentPlayerUserId });
+        return success(res, { action: 'endTurn', message: 'Turn ended', isWaiting: true, isGameOver, currentPlayerIndex: game.currentPlayerIndex, currentPlayerUserId });
     }
 
-    return res.json({ action: 'endTurn', message: 'Turn ended', isGameOver , currentPlayerIndex: game.currentPlayerIndex,currentPlayerUserId });
+    return success(res, { action: 'endTurn', message: 'Turn ended', isGameOver, currentPlayerIndex: game.currentPlayerIndex, currentPlayerUserId });
 }
 
 const getPayForPropertyEvent = async (req, res)=>{
@@ -602,12 +601,12 @@ const getPayForPropertyEvent = async (req, res)=>{
     const currentPlayer = game.players[currentPlayerIndex];
     const event = game.events[0]
     if(!event || event.actionType !== 'buyProperty'){
-        return res.status(404).json({ message: 'can not find buyProperty type event!' });
+        return fail(res, 'EVENT_NOT_FOUND', 'can not find buyProperty type event!', 404);
     }
     const cellPosition = event.cellPosition;
     const cell = game.cells[cellPosition];
     const payAmount = event.payAmount;
-    return res.json({...event.toObject({ getters: true }), cell, payAmount});
+    return success(res, {...event.toObject({ getters: true }), cell, payAmount});
 }
 
 const payForPropertyAndEndTurn = async (req, res) => {
@@ -623,7 +622,7 @@ const payForPropertyAndEndTurn = async (req, res) => {
     //检查events
     const event = game.events.shift()
     if(event.actionType !== 'buyProperty'){
-        return res.status(400).json({ message: 'the actionType must be buyProperty!' });
+        return fail(res, 'INVALID_ACTION', 'the actionType must be buyProperty!', 400);
     }
 
     // 从玩家账户中扣除费用
@@ -631,13 +630,13 @@ const payForPropertyAndEndTurn = async (req, res) => {
         pay(currentPlayer, null, req.body.yourSelectedMoney, req.body.otherSelectedMoney, cell.price);
     } catch (error) {
         console.error('Error during property purchase payment:', error);
-        return res.status(400).json({ message: error.message });
+        return fail(res, 'PAYMENT_ERROR', error.message, 400);
     }
 
     // 将地产的所有者设置为当前玩家
     if (cell.owner){
         console.log(`Property is already owned by another player. Cannot purchase.`);
-        return res.status(400).json({ message: 'Property is already owned by another player. Cannot purchase.' });
+        return fail(res, 'PROPERTY_OWNED', 'Property is already owned by another player. Cannot purchase.', 400);
     }
     cell.owner = currentPlayer.id;
 
@@ -650,9 +649,9 @@ const payForPropertyAndEndTurn = async (req, res) => {
     const newPlayer = game.players[game.currentPlayerIndex];
     const currentPlayerUserId = newPlayer.userId;
     if (newPlayer.waitingRound>0){
-        return res.json({ action: 'endTurn', message: 'Turn ended', isWaiting:true, currentPlayerIndex: game.currentPlayerIndex,currentPlayerUserId });
+        return success(res, { action: 'endTurn', message: 'Turn ended', isWaiting: true, currentPlayerIndex: game.currentPlayerIndex, currentPlayerUserId });
     }
-    return res.json({ action: 'endTurn', message: 'Turn ended', currentPlayerIndex: game.currentPlayerIndex,currentPlayerUserId });
+    return success(res, { action: 'endTurn', message: 'Turn ended', currentPlayerIndex: game.currentPlayerIndex, currentPlayerUserId });
 }
 
 const cancelBuyPropertyAndEndTurn = async (req, res) => {
@@ -668,7 +667,7 @@ const cancelBuyPropertyAndEndTurn = async (req, res) => {
     //检查events
     const event = game.events.shift()
     if(event.actionType !== 'buyProperty'){
-        return res.status(400).json({ message: 'the actionType must be buyProperty!' });
+        return fail(res, 'INVALID_ACTION', 'the actionType must be buyProperty!', 400);
     }
 
     // 结束当前玩家的回合
@@ -680,9 +679,9 @@ const cancelBuyPropertyAndEndTurn = async (req, res) => {
     const newPlayer = game.players[game.currentPlayerIndex];
     const currentPlayerUserId = newPlayer.userId;
     if (newPlayer.waitingRound>0){
-        return res.json({ action: 'endTurn', message: 'Turn ended', isWaiting:true, currentPlayerIndex: game.currentPlayerIndex,forUpgrade:false,currentPlayerUserId });
+        return success(res, { action: 'endTurn', message: 'Turn ended', isWaiting: true, currentPlayerIndex: game.currentPlayerIndex, forUpgrade: false, currentPlayerUserId });
     }
-    return res.json({ action: 'endTurn', message: 'Turn ended', currentPlayerIndex: game.currentPlayerIndex,forUpgrade:false,currentPlayerUserId });
+    return success(res, { action: 'endTurn', message: 'Turn ended', currentPlayerIndex: game.currentPlayerIndex, forUpgrade: false, currentPlayerUserId });
 }
 
 const cancelUpgradePropertyAndEndTurn = async (req, res) => {
@@ -698,7 +697,7 @@ const cancelUpgradePropertyAndEndTurn = async (req, res) => {
     //检查events
     const event = game.events.shift()
     if(event.actionType !== 'upgradeProperty'){
-        return res.status(400).json({ message: 'the actionType must be upgradeProperty!' });
+        return fail(res, 'INVALID_ACTION', 'the actionType must be upgradeProperty!', 400);
     }
 
     // 结束当前玩家的回合
@@ -710,9 +709,9 @@ const cancelUpgradePropertyAndEndTurn = async (req, res) => {
     const newPlayer = game.players[game.currentPlayerIndex];
     const currentPlayerUserId = newPlayer.userId;
     if (newPlayer.waitingRound>0){
-        return res.json({ action: 'endTurn', message: 'Turn ended', isWaiting:true, currentPlayerIndex: game.currentPlayerIndex,forUpgrade:true,currentPlayerUserId });
+        return success(res, { action: 'endTurn', message: 'Turn ended', isWaiting: true, currentPlayerIndex: game.currentPlayerIndex, forUpgrade: true, currentPlayerUserId });
     }
-    return res.json({ action: 'endTurn', message: 'Turn ended', currentPlayerIndex: game.currentPlayerIndex,forUpgrade:true,currentPlayerUserId });
+    return success(res, { action: 'endTurn', message: 'Turn ended', currentPlayerIndex: game.currentPlayerIndex, forUpgrade: true, currentPlayerUserId });
 }
 
 const getPayForUpgradePropertyEvent = async (req, res)=>{
@@ -722,12 +721,12 @@ const getPayForUpgradePropertyEvent = async (req, res)=>{
     const currentPlayer = game.players[currentPlayerIndex];
     const event = game.events[0]
     if(!event || event.actionType !== 'upgradeProperty'){
-        return res.status(404).json({ message: 'can not find upgradeProperty type event!' });
+        return fail(res, 'EVENT_NOT_FOUND', 'can not find upgradeProperty type event!', 404);
     }
     const cellPosition = event.cellPosition;
     const cell = game.cells[cellPosition];
     const payAmount = event.payAmount;
-    return res.json({...event.toObject({ getters: true }), cell, payAmount});
+    return success(res, {...event.toObject({ getters: true }), cell, payAmount});
 }
 
 const payForUpgradePropertyAndEndTurn = async (req, res) => {
@@ -739,13 +738,13 @@ const payForUpgradePropertyAndEndTurn = async (req, res) => {
     console.log(`currentPlayer:`,currentPlayer);
     if( cell.level >= 3 ){
         console.log(`Property is already at max level. Cannot upgrade.`);
-        return res.status(400).json({ message: 'Property is already at max level. Cannot upgrade.' });
+        return fail(res, 'PROPERTY_MAX_LEVEL', 'Property is already at max level. Cannot upgrade.', 400);
     }
 
     //检查events
     const event = game.events.shift()
     if(event.actionType !== 'upgradeProperty'){
-        return res.status(400).json({ message: 'the actionType must be upgradeProperty!' });
+        return fail(res, 'INVALID_ACTION', 'the actionType must be upgradeProperty!', 400);
     }
     
     // 支付费用
@@ -758,7 +757,7 @@ const payForUpgradePropertyAndEndTurn = async (req, res) => {
         pay(currentPlayer, null, yourSelectedMoney, ownerSelectedMoney, cell.upgradeCost);
     } catch (error) {
         console.error('Error during upgrade payment:', error);
-        return res.status(400).json({ message: error.message });
+        return fail(res, 'PAYMENT_ERROR', error.message, 400);
     }
 
     console.log("pay success!");
@@ -766,12 +765,12 @@ const payForUpgradePropertyAndEndTurn = async (req, res) => {
     // 将地产的所有者设置为当前玩家
     if (String(cell.owner) !== String(currentPlayer.id)){
         console.log(`Property is not owned by the current player. Cannot upgrade.`);
-        return res.status(400).json({ message: 'Property is not owned by the current player. Cannot upgrade.' });
+        return fail(res, 'PROPERTY_NOT_OWNED', 'Property is not owned by the current player. Cannot upgrade.', 400);
     }
     cell.level++;
 
     // 结束当前玩家的回合
-    game.currentPlayerIndex = nextPlayerIndex(game)//(game.currentPlayerIndex + 1) % game.players.length;
+    game.currentPlayerIndex = nextPlayerIndex(game)
     game.playerStatus = 'before-dice';
     game.events = [];
     await game.save();
@@ -779,9 +778,9 @@ const payForUpgradePropertyAndEndTurn = async (req, res) => {
     const newPlayer = game.players[game.currentPlayerIndex];
     const currentPlayerUserId = newPlayer.userId;
     if (newPlayer.waitingRound>0){
-        return res.json({ action: 'endTurn', message: 'Turn ended', isWaiting:true, currentPlayerIndex: game.currentPlayerIndex,currentPlayerUserId });
+        return success(res, { action: 'endTurn', message: 'Turn ended', isWaiting: true, currentPlayerIndex: game.currentPlayerIndex, currentPlayerUserId });
     }
-    return res.json({ action: 'endTurn', message: 'Turn ended', currentPlayerIndex: game.currentPlayerIndex,currentPlayerUserId });
+    return success(res, { action: 'endTurn', message: 'Turn ended', currentPlayerIndex: game.currentPlayerIndex, currentPlayerUserId });
 }
 
 const getPayRentEvent = async (req, res)=>{
@@ -791,7 +790,7 @@ const getPayRentEvent = async (req, res)=>{
     const currentPlayer = game.players[currentPlayerIndex];
     const event = game.events[0]
     if(!event || event.actionType !== 'payRent'){
-        return res.status(404).json({ message: 'can not find payRent type event!' });
+        return fail(res, 'EVENT_NOT_FOUND', 'can not find payRent type event!', 404);
     }
     const cellPosition = event.cellPosition;
     const cell = game.cells[cellPosition];
@@ -799,7 +798,7 @@ const getPayRentEvent = async (req, res)=>{
     const payAmount = event.payAmount;
     // 检查是否会造成玩家破产
     const bankruptPlayerIndexs = canBankrupt(game).map(p=>p.playerIndex);
-    return res.json({...event.toObject({ getters: true }), cell, owner, payAmount, bankruptPlayerIndexs});
+    return success(res, {...event.toObject({ getters: true }), cell, owner, payAmount, bankruptPlayerIndexs});
 }
 
 const payRentAndEndTurn = async (req, res) => {
@@ -813,13 +812,13 @@ const payRentAndEndTurn = async (req, res) => {
     //检查events
     const event = game.events.shift()
     if(event.actionType !== 'payRent'){
-        return res.status(400).json({ message: 'the actionType must be payRent!' });
+        return fail(res, 'INVALID_ACTION', 'the actionType must be payRent!', 400);
     }
     
     const owner = game.players.find(p => String(p.id) === String(cell.owner));
     if (!owner) {
         console.log(`Owner not found for property at position ${currentPlayer.position}`);
-        return res.status(400).json({ message: 'Owner not found.' });
+        return fail(res, 'OWNER_NOT_FOUND', 'Owner not found.', 400);
     }
     
     const rentAmount = cell.rent * Math.pow(2,(cell.level-1));
@@ -833,7 +832,7 @@ const payRentAndEndTurn = async (req, res) => {
         pay(currentPlayer, owner, yourSelectedMoney, ownerSelectedMoney, rentAmount);
     } catch (error) {
         console.error('Error during rent payment:', error);
-        return res.status(400).json({ message: error.message });
+        return fail(res, 'PAYMENT_ERROR', error.message, 400);
     }
 
     game.currentPlayerIndex = nextPlayerIndex(game);
@@ -843,9 +842,9 @@ const payRentAndEndTurn = async (req, res) => {
     const newPlayer = game.players[game.currentPlayerIndex];
     const currentPlayerUserId = newPlayer.userId;
     if (newPlayer.waitingRound>0){
-        return res.json({ action: 'endTurn', message: `您已成功支付租金 ${rentAmount} 文！`, isWaiting:true, currentPlayerIndex: game.currentPlayerIndex,currentPlayerUserId });
+        return success(res, { action: 'endTurn', message: `您已成功支付租金 ${rentAmount} 文！`, isWaiting: true, currentPlayerIndex: game.currentPlayerIndex, currentPlayerUserId });
     }
-    return res.json({ action: 'endTurn', message: `您已成功支付租金 ${rentAmount} 文！`, currentPlayerIndex: game.currentPlayerIndex,currentPlayerUserId });
+    return success(res, { action: 'endTurn', message: `您已成功支付租金 ${rentAmount} 文！`, currentPlayerIndex: game.currentPlayerIndex, currentPlayerUserId });
 }
 
 const payForSecurityCompany = async (req, res) => {
@@ -856,13 +855,13 @@ const payForSecurityCompany = async (req, res) => {
     const securityCompanyCell = game.cells[currentPlayer.position];
 
     if(securityCompanyCell.type != 'security-company'){
-        return res.status(400).json({ message: 'current cell must be security-company!' });
+        return fail(res, 'INVALID_CELL', 'current cell must be security-company!', 400);
     }
 
     //检查events
     const event = game.events.shift()
     if(event.actionType !== 'getSecurityCompany'){
-        return res.status(400).json({ message: 'the actionType must be getSecurityCompany!' });
+        return fail(res, 'INVALID_ACTION', 'the actionType must be getSecurityCompany!', 400);
     }
 
     const data = req.body;
@@ -875,13 +874,13 @@ const payForSecurityCompany = async (req, res) => {
         pay(currentPlayer, null, yourSelectedMoney, otherSelectedMoney, 500);
     } catch (error) {
         console.error('Error during payment:', error);
-        return res.status(400).json({ message: error.message });
+        return fail(res, 'PAYMENT_ERROR', error.message, 400);
     }
 
     game.currentDice = forwardStep;
     game.playerStatus = 'after-dice';
     await game.save();
-    return res.json({ dice:forwardStep });
+    return success(res, { dice: forwardStep });
 }
 
 const cancelSecurityCompany = async (req, res) => {
@@ -892,13 +891,13 @@ const cancelSecurityCompany = async (req, res) => {
     const securityCompanyCell = game.cells[currentPlayer.position];
 
     if(securityCompanyCell.type != 'security-company'){
-        return res.status(400).json({ message: 'current cell must be security-company!' });
+        return fail(res, 'INVALID_CELL', 'current cell must be security-company!', 400);
     }
 
     //检查events
     const event = game.events.shift()
     if(event.actionType !== 'getSecurityCompany'){
-        return res.status(400).json({ message: 'the actionType must be getSecurityCompany!' });
+        return fail(res, 'INVALID_ACTION', 'the actionType must be getSecurityCompany!', 400);
     }
 
     if(game.events.length===0){
@@ -906,7 +905,7 @@ const cancelSecurityCompany = async (req, res) => {
     }
 
     await game.save();
-    return res.json({ message:'cancle success!' });
+    return success(res, { message: 'cancle success!' });
 }
 
 const pay = (currentPlayer, otherPlayer, yourSelectedMoney, otherSelectedMoney, payAmount) => {
@@ -976,7 +975,7 @@ const exchange = async (req, res)=>{
     pay(currentPlayer,null,yourSelectedMoney,otherSelectedMoney,0);
     await game.save();
 
-    return res.json({ isSuccess: true });
+    return success(res, {});
 
 }
 
@@ -987,7 +986,7 @@ const getPlayerStatus = async (req, res) => {
     const currentPlayerUserId = currentPlayer.userId;
     const isWaiting = currentPlayer.waitingRound>0;
     const isGameOver = game.players.filter((player)=>!player.isBankrupt).length<=1
-    return res.json({ playerStatus: game.playerStatus,currentPlayerPosition: currentPlayer.position, currentPlayerUserId, isWaiting,isGameOver });
+    return success(res, { playerStatus: game.playerStatus, currentPlayerPosition: currentPlayer.position, currentPlayerUserId, isWaiting, isGameOver });
 };
 
 const getCurrentMessage = async (req, res) => {
@@ -997,22 +996,22 @@ const getCurrentMessage = async (req, res) => {
         const game = await queryCurrentGame(req);  
         const currentPlayer = game.players[playerIndex];
         if(!currentPlayer){
-            return res.status(404).json({ message: 'Player not found' });
+            return fail(res, 'PLAYER_NOT_FOUND', 'Player not found', 404);
         }
         if(game.events.length===0){
-            return res.json({ exists: false, messageType: 'noMessage' });
+            return success(res, { exists: false, messageType: 'noMessage' });
         }
         const event = game.events[0];
         
         if(event.actionType !== 'showMessage'){
-            return res.json({ exists: false, messageType: 'noMessage' });
+            return success(res, { exists: false, messageType: 'noMessage' });
         }
         //TODO 检查是否会造成玩家破产
         const bankruptPlayerIndexs = canBankrupt(game).map(p=>p.playerIndex);
-        return res.json({ exists: true, ...event.toJSON(),bankruptPlayerIndexs })
+        return success(res, { exists: true, ...event.toJSON(), bankruptPlayerIndexs })
     } catch (error) {
         console.error('Error occurred while fetching current message:', error);
-        return res.status(500).json({ message: 'Internal server error' });
+        return fail(res, 'INTERNAL_ERROR', 'Internal server error', 500);
     }
 };
 
@@ -1023,15 +1022,15 @@ const payForMessage = async (req, res) => {
         const game = await queryCurrentGame(req);  
         const currentPlayer = game.players[playerIndex];
         if(!currentPlayer){
-            return res.status(404).json({ message: 'Player not found' });
+            return fail(res, 'PLAYER_NOT_FOUND', 'Player not found', 404);
         }
 
         if(game.events.length===0){
-            return res.status(400).json({ message: 'No message to pay for' });
+            return fail(res, 'NO_MESSAGE', 'No message to pay for', 400);
         }
         const event = game.events.shift();
         if(event.actionType !== 'showMessage'){
-            return res.status(400).json({ message: 'No message to pay for' });
+            return fail(res, 'INVALID_ACTION', 'No message to pay for', 400);
         }
 
         const data = req.body;
@@ -1041,7 +1040,7 @@ const payForMessage = async (req, res) => {
         const ret = {};
         if(messageType==='passedGo'){
             if (!currentPlayer.hasPassedGo){
-                return res.status(400).json({ message: 'can not consume message by type "passedGo". hasPassedGo is false!' });
+                return fail(res, 'INVALID_OPERATION', 'can not consume message by type "passedGo". hasPassedGo is false!', 400);
             }
 
             const yourSelectedMoney = data.yourSelectedMoney;
@@ -1051,7 +1050,6 @@ const payForMessage = async (req, res) => {
             pay(currentPlayer, null, yourSelectedMoney, otherSelectedMoney, -3000); // 领取3000文
             ret.message = '领取成功';
             ret.payAmount = -3000;
-            //ret.action = 'endTurn';//领取成功后可能还有其他事件要处理。
         } else if (messageType==='getHospital') {
             const yourSelectedMoney = data.yourSelectedMoney;
             const otherSelectedMoney = data.otherSelectedMoney;
@@ -1071,18 +1069,18 @@ const payForMessage = async (req, res) => {
             }
             ret.payAmount = event.payAmount;
         } else{
-            return res.status(400).json({ message: 'No message to pay for' });
+            return fail(res, 'INVALID_ACTION', 'No message to pay for', 400);
         }
 
         if(game.events.length===0){
             game.playerStatus = 'completed';
         }
         await game.save();
-        return res.json(ret);        
+        return success(res, ret);        
         
     } catch (error) {
         console.error('Error occurred while processing message payment:', error);
-        return res.status(500).json({ message: 'Internal server error' });
+        return fail(res, 'INTERNAL_ERROR', 'Internal server error', 500);
     }
 };
 
@@ -1095,20 +1093,20 @@ const consumeMessage = async (req, res) => {
         const currentPlayer = game.players[playerIndex];
         const ret = {};
         if(!currentPlayer){
-            return res.status(404).json({ message: 'Player not found' });
+            return fail(res, 'PLAYER_NOT_FOUND', 'Player not found', 404);
         }
 
         if(game.events.length===0){
-            return res.status(400).json({ message: 'No message to pay for' });
+            return fail(res, 'NO_MESSAGE', 'No message to pay for', 400);
         }
         const event = game.events.shift();
         if(event.actionType !== 'showMessage'){
-            return res.status(400).json({ message: 'No message to pay for' });
+            return fail(res, 'INVALID_ACTION', 'No message to pay for', 400);
         }
 
         if (messageType != event.messageType) {
             console.log(`messageType not match! expected: ${event.messageType}, received: ${messageType}`);
-            return res.status(400).json({ message: 'messageType not match!' });
+            return fail(res, 'MESSAGE_TYPE_MISMATCH', 'messageType not match!', 400);
         }
 
         if(messageType==='getJail'){
@@ -1121,11 +1119,11 @@ const consumeMessage = async (req, res) => {
         }else if(messageType==='waiting'){
             if(currentPlayer.waitingRound<=0){
                 console.log("currentPlayer.waitingRound:",currentPlayer.waitingRound);
-                return res.status(400).json({ message: 'Consume message fail.' });
+                return fail(res, 'CONSUME_FAIL', 'Consume message fail.', 400);
             }
             currentPlayer.waitingRound--;
         }else{
-            return res.status(400).json({ message: 'messageType is not valid:',messageType });
+            return fail(res, 'INVALID_MESSAGE_TYPE', 'messageType is not valid', 400);
         }
 
         if(game.events.length===0){
@@ -1145,15 +1143,15 @@ const consumeMessage = async (req, res) => {
             }
             const newPlayerUserId = newPlayer.userId;
             ret.currentPlayerUserId = newPlayerUserId;
-            return res.json(ret); 
+            return success(res, ret); 
         }else{
             //game.playerStatus = 'completed';
             await game.save();
-            return res.json(ret); 
+            return success(res, ret); 
         }
     } catch (error) {
         console.error('Error occurred while consuming message:', error);
-        return res.status(500).json({ message: 'Internal server error' });
+        return fail(res, 'INTERNAL_ERROR', 'Internal server error', 500);
     }
 };
 
@@ -1161,7 +1159,7 @@ const getBankruptInfos = async (req, res)=>{
     const game = await queryCurrentGame(req); 
     const bankruptInfos = canBankrupt(game)
     console.log("bankruptInfos:",bankruptInfos);
-    return res.json({ bankruptInfos: bankruptInfos });
+    return success(res, { bankruptInfos });
 }
 
 const getBankruptInfo = async (req, res)=>{
@@ -1171,9 +1169,9 @@ const getBankruptInfo = async (req, res)=>{
     const currentPlayer = game.players[playerIndex];
     const bankruptInfo = canBankrupt(game).filter((b)=>b.playerIndex===playerIndex)[0];
     if(bankruptInfo){
-        return res.json({...bankruptInfo,message:`${currentPlayer.name}需要支付${bankruptInfo.payAmount}文，目前仅有${bankruptInfo.totalCash}文现金。`});
+        return success(res, {...bankruptInfo, message: `${currentPlayer.name}需要支付${bankruptInfo.payAmount}文，目前仅有${bankruptInfo.totalCash}文现金。`});
     }else{
-        res.json({ playerIndex,message: '该玩家没有破产' });
+        return success(res, { playerIndex, message: '该玩家没有破产' });
     }
         
 }
@@ -1184,7 +1182,7 @@ const bankrupt = async (req, res)=>{
     const game = await queryCurrentGame(req);  
     const bankruptPlayerIndexs = canBankrupt(game).map(p=>p.playerIndex);
     if(!bankruptPlayerIndexs.includes(bankruptPlayerIndex)){
-        return res.status(400).json({message:'该玩家目前不能破产'});
+        return fail(res, 'CANNOT_BANKRUPT', '该玩家目前不能破产', 400);
     }
     const player = game.players[bankruptPlayerIndex];
     //退还所有地产
@@ -1220,16 +1218,16 @@ const bankrupt = async (req, res)=>{
     await game.save();
     //检查一下是否只剩一个玩家？
     const isGameOver = game.players.filter((player)=>!player.isBankrupt).length<=1
-    return res.json({message:`${player.name}已宣布破产！`,endTurn:game.events.length==0,isGameOver}); 
+    return success(res, {message:`${player.name}已宣布破产！`, endTurn: game.events.length==0, isGameOver}); 
 }
 
 const getFinalPlayer = async (req, res)=>{
     const game = await queryCurrentGame(req);  
     const players = game.players.filter((player)=>!player.isBankrupt)
     if(players.length!=1){
-        return res.status(400).json({message:`目前不止一个玩家`}); 
+        return fail(res, 'NO_FINAL_PLAYER', '目前不止一个玩家', 400);
     }
-    return res.json({...players[0].toObject({getters: true })}); 
+    return success(res, players[0].toObject({getters: true })); 
 }
         
 

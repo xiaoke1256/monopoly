@@ -87,12 +87,9 @@ export default {
       this.userName = userName;
     },
     async postPayer(){
-      const data = await postPayerToInviter({roomNo:this.roomNo,roleId:this.roleId,mapId:this.mapId});
-      console.log('respons of postPayer:',data);
-      if(data.success){
-        console.log('成功跳转到等待游戏开始页面');
-        this.$router.push(`/joinSuccess?roomNo=${this.roomNo}&nickname=${this.userName}`);
-      }
+      await postPayerToInviter({roomNo:this.roomNo,roleId:this.roleId,mapId:this.mapId});
+      console.log('postPayer success');
+      this.$router.push(`/joinSuccess?roomNo=${this.roomNo}&nickname=${this.userName}`);
     }
   },
   watch:{
