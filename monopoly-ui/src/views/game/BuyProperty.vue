@@ -58,9 +58,10 @@ export default {
         this.webSocket = createWebSocket('/ws/game/payForProperty',
             (data)=>{
                 const message = data.message || '支付成功';
+                const title = data.title || 'success';
                 if (data.action==='showMsg' ){
                     this.$Modal.success({
-                        title: '支付成功',
+                        title: title,
                         content: message,
                     });
                 }else if(data.action==='closeMsg'){
