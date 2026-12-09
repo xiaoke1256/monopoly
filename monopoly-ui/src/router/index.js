@@ -43,6 +43,17 @@ const routes = [
     path: "/joinSuccess",
     name: "JoinSuccess",
     component: () => import("../views/home/JoinSuccess.vue"),
+  },
+  {
+    path: "/error",
+    name: "ErrorPage",
+    component: () => import("../views/error/ErrorPage.vue"),
+  },
+  {
+    path: "/:pathMatch(.*)*",
+    name: "NotFound",
+    component: () => import("../views/error/ErrorPage.vue"),
+    props: { code: 404 },
   }
 ];
 
