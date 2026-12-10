@@ -10,15 +10,23 @@ const app = createApp(App)
 
 /**
  * 全局异常跳转函数
+ *
+ * 两个错误码严格区分：
+ *   - httpStatus: HTTP 协议层状态码 (404/500/...)，决定页面左上角大数字 + 预设文案
+ *   - bizCode:    后端业务错误码 (后端 response.js 中 fail 的 code 字段)，用于开发排查
+ *
  * @param {Object} options
- * @param {number} options.code - 错误码
- * @param {string} options.title - 错误标题
- * @param {string} options.message - 错误描述
- * @param {string} options.detail - 错误详情（仅开发环境显示）
+ * @param {number}  [options.httpStatus] - HTTP 状态码 (401/403/404/500/...)
+ * @param {string|number} [options.bizCode] - 后端业务错误码 (可选)
+ * @param {string}  [options.title]       - 错误标题 (可选，覆盖预设)
+ * @param {string}  [options.message]     - 错误描述 (可选，覆盖预设)
+ * @param {string}  [options.detail]     - 错误堆栈/详情 (仅开发环境显示)
  */
 export function redirectToError(options = {}) {
-  const { code='', title = '', message = '', detail = '' } = options;
-  const query = { code };
+  const { httpStatus = '', bizCode = '', title = '', message = '', detail = '' } = options;
+  const query = {};
+  if (httpStatus) query.httpStatus = httpStatus;
+  if (bizCode) query.bizCode = encodeURIComponent(String(bizCode));
   if (title) query.title = encodeURIComponent(title);
   if (message) query.message = encodeURIComponent(message);
   if (detail && process.env.NODE_ENV !== 'production') {
@@ -47,24 +55,13 @@ function safeRedirect(options) {
 
 // ========== 全局错误处理器 ==========
 
-/**
- * 判断是否为http严重错误
- */
-const isCriticalError = (code) => {
-  // 5xx 服务器错误
-  if (code >= 500 && code < 600) return true;
-  // 网络错误（无 response）
-  if (code === 'ECONNABORTED') return true;
-  return false;
-};
-
-
 // 1. Vue 组件内错误处理
 app.config.errorHandler = (err, instance, info) => {
   console.error('[Vue ErrorHandler]', err, info);
   uploadLog({ error: err, level: 'error' }).catch(console.error);
   safeRedirect({
-    code: '',
+    httpStatus: '',
+    bizCode: '',
     title: '组件渲染异常',
     message: err?.message || 'Vue 组件发生了未知错误',
     detail: err?.stack || String(err),
@@ -80,7 +77,8 @@ window.onerror = (message, source, lineno, colno, error) => {
     return true;
   }
   safeRedirect({
-    code: '',
+    httpStatus: '',
+    bizCode: '',
     title: '脚本执行异常',
     message: typeof message === 'string' ? message : 'JavaScript 运行时错误',
     detail: error?.stack || String(message),
@@ -93,21 +91,31 @@ window.addEventListener('unhandledrejection', (event) => {
   console.error('[unhandledrejection]', event.reason);
   const reason = event.reason || {};
 
-  // 如果是 axios 业务错误（已有 code），交给 axios 拦截器处理
-  if (reason.code && reason.message && !reason.stack && isCriticalError(reason.code)) {
-    console.error('[Axios Critical Error]', reason);
+  // 如果是 axios 业务错误（有 bizCode），已由 axios 拦截器处理或交由调用方处理
+  if ((reason.bizCode || reason.code) && reason.message && !reason.stack) {
+    const bizCode = reason.bizCode ?? reason.code;
+    const httpStatus = reason.httpStatus ?? '';
+    console.warn('[unhandledrejection] 业务错误未被捕获，bizCode=', bizCode, 'message=',"httpStatus=", httpStatus, reason.message);
+    // 业务错误码有值但未被处理，说明调用方没有 try/catch，兜底跳转
+    // safeRedirect({
+    //   httpStatus,
+    //   bizCode,
+    //   title: '业务异常',
+    //   message: reason.message || '操作失败',
+    //   detail: JSON.stringify(reason),
+    // });
+    // event.preventDefault();
     return;
   }
 
-  console.error('[Unhandled Promise Rejection] reason?.code', reason?.code);
-
+  // 其他未处理的 Promise 拒绝
   safeRedirect({
-    code: reason?.code||'',
+    httpStatus: '',
+    bizCode: '',
     title: '异步操作异常',
     message: reason?.message || 'Promise 被意外拒绝',
     detail: reason?.stack || JSON.stringify(reason),
   });
-  // 阻止控制台默认报错
   event.preventDefault();
 });
 
@@ -116,7 +124,8 @@ router.onError((error) => {
   console.error('[Router Error]', error);
   uploadLog({ error, level: 'error' }).catch(console.error);
   safeRedirect({
-    code: '',
+    httpStatus: '',
+    bizCode: '',
     title: '路由跳转异常',
     message: error?.message || '路由导航过程中发生错误',
     detail: error?.stack || String(error),

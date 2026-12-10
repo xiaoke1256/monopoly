@@ -274,7 +274,9 @@ export default {
   unmounted(){
     //关闭ws
     try{
-      this.webSocket.close();
+      if(this.webSocket){
+        this.webSocket.close();
+      }
     }catch(e){
       console.error(e);
     }

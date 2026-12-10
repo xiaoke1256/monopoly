@@ -53,7 +53,7 @@ const routes = [
     path: "/:pathMatch(.*)*",
     name: "NotFound",
     component: () => import("../views/error/ErrorPage.vue"),
-    props: { code: 404 },
+    props: { httpStatus: 404 },
   }
 ];
 

@@ -36,7 +36,9 @@ export const createWebSocket = (uri,reciver) => {
 
 export const closeWebSocket = (webSocket)=>{
     try{
-        webSocket.close();
+        if (webSocket) {
+            webSocket.close();
+        }
     }catch(e){
         console.error('error!',e);
     }
