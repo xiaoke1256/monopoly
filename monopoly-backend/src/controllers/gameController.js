@@ -391,7 +391,6 @@ const onArrived = async (req, res) => {
             }
             return success(res, {...event.toObject({ getters: true }), cell});
         }else if(currentPlayer.waitingRound>0){//需要暂停一轮
-            //TODO 这里有重复创建event的风险。
             const event = {actionType: 'showMessage', messageType:'waiting', message: `暂停中。剩余${currentPlayer.waitingRound-1}轮`};
             game.events.push(event);
             await game.save();
@@ -611,12 +610,10 @@ const getPayForPropertyEvent = async (req, res)=>{
 
 const payForPropertyAndEndTurn = async (req, res) => {
     const game = await queryCurrentGame(req); 
-    //TODO 检查 game.playerStatus
     const currentPlayerIndex = game.currentPlayerIndex ;
     console.log(`Player at index ${currentPlayerIndex} `);  
     const currentPlayer = game.players[currentPlayerIndex];
     const cell = game.cells[currentPlayer.position];
-    //TODO 检查 cell 是否是购买状态
     console.log(`currentPlayer:`,currentPlayer);
 
     //检查events
@@ -656,12 +653,10 @@ const payForPropertyAndEndTurn = async (req, res) => {
 
 const cancelBuyPropertyAndEndTurn = async (req, res) => {
     const game = await queryCurrentGame(req); 
-    //TODO 检查 game.playerStatus
     const currentPlayerIndex = game.currentPlayerIndex ;
     console.log(`Player at index ${currentPlayerIndex} `);  
     const currentPlayer = game.players[currentPlayerIndex];
     const cell = game.cells[currentPlayer.position];
-    //TODO 检查 cell 是否是购买状态
     console.log(`currentPlayer:`,currentPlayer);
 
     //检查events
@@ -686,12 +681,10 @@ const cancelBuyPropertyAndEndTurn = async (req, res) => {
 
 const cancelUpgradePropertyAndEndTurn = async (req, res) => {
     const game = await queryCurrentGame(req); 
-    //TODO 检查 game.playerStatus
     const currentPlayerIndex = game.currentPlayerIndex ;
     console.log(`Player at index ${currentPlayerIndex} `);  
     const currentPlayer = game.players[currentPlayerIndex];
     const cell = game.cells[currentPlayer.position];
-    //TODO 检查 cell 是否是升级状态
     console.log(`currentPlayer:`,currentPlayer);
 
     //检查events
@@ -985,7 +978,7 @@ const getPlayerStatus = async (req, res) => {
     const currentPlayer = game.players[currentPlayerIndex];
     const currentPlayerUserId = currentPlayer.userId;
     const isWaiting = currentPlayer.waitingRound>0;
-    const isGameOver = game.players.filter((player)=>!player.isBankrupt).length<=1
+    const isGameOver = game.players.filter((player)=>!player.isBankrupt).length<=1;
     return success(res, { playerStatus: game.playerStatus, currentPlayerPosition: currentPlayer.position, currentPlayerUserId, isWaiting, isGameOver });
 };
 
@@ -1110,7 +1103,7 @@ const consumeMessage = async (req, res) => {
         }
 
         if(messageType==='getJail'){
-            console.log(' consume message at getJail ........');
+            //TODO 检查当前位置是否是"大理寺"
             //TODO 检查当前位置是否是“大理寺”
             console.log(' before, currentPlayer.waitingRound:',currentPlayer.waitingRound);
             currentPlayer.waitingRound = (currentPlayer.waitingRound===undefined?1:(currentPlayer.waitingRound+1));

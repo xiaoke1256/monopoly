@@ -97,14 +97,14 @@ window.addEventListener('unhandledrejection', (event) => {
     const httpStatus = reason.httpStatus ?? '';
     console.warn('[unhandledrejection] 业务错误未被捕获，bizCode=', bizCode, 'message=',"httpStatus=", httpStatus, reason.message);
     // 业务错误码有值但未被处理，说明调用方没有 try/catch，兜底跳转
-    // safeRedirect({
-    //   httpStatus,
-    //   bizCode,
-    //   title: '业务异常',
-    //   message: reason.message || '操作失败',
-    //   detail: JSON.stringify(reason),
-    // });
-    // event.preventDefault();
+    safeRedirect({
+      httpStatus,
+      bizCode,
+      title: '业务异常',
+      message: reason.message || '操作失败',
+      detail: JSON.stringify(reason),
+    });
+    event.preventDefault();
     return;
   }
 
