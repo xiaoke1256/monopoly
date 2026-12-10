@@ -61,8 +61,13 @@ export default {
   methods: {
     parseRouteQuery() {
       const query = this.$route.query || {};
+      console.log('[ErrorPage] Route query:', query);
       if (query.code) {
-        this.code = parseInt(query.code, 10) || '';
+        const code = parseInt(query.code, 10);
+        this.code = Number.isNaN(code) ? query.code : code;
+        if (typeof this.code === 'string' && this.code.trim() === '') {
+          this.code = '';
+        }
       }
       if (query.title) {
         this.title = decodeURIComponent(query.title);

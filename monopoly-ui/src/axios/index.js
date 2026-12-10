@@ -47,6 +47,7 @@ axiosInst.interceptors.response.use(
 
     // --- 需要全局兜底跳转的严重错误 ---
     if (isCriticalError(error)) {
+      console.error('[Axios Critical Error]', error);
       // 动态导入避免循环依赖
       import('../main').then(({ redirectToError }) => {
         const errorCode = status || 500;

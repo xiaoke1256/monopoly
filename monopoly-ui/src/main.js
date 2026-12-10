@@ -47,6 +47,18 @@ function safeRedirect(options) {
 
 // ========== 全局错误处理器 ==========
 
+/**
+ * 判断是否为http严重错误
+ */
+const isCriticalError = (code) => {
+  // 5xx 服务器错误
+  if (code >= 500 && code < 600) return true;
+  // 网络错误（无 response）
+  if (code === 'ECONNABORTED') return true;
+  return false;
+};
+
+
 // 1. Vue 组件内错误处理
 app.config.errorHandler = (err, instance, info) => {
   console.error('[Vue ErrorHandler]', err, info);
@@ -82,12 +94,15 @@ window.addEventListener('unhandledrejection', (event) => {
   const reason = event.reason || {};
 
   // 如果是 axios 业务错误（已有 code），交给 axios 拦截器处理
-  if (reason.code && reason.message && !reason.stack) {
+  if (reason.code && reason.message && !reason.stack && isCriticalError(reason.code)) {
+    console.error('[Axios Critical Error]', reason);
     return;
   }
 
+  console.error('[Unhandled Promise Rejection] reason?.code', reason?.code);
+
   safeRedirect({
-    code: '',
+    code: reason?.code||'',
     title: '异步操作异常',
     message: reason?.message || 'Promise 被意外拒绝',
     detail: reason?.stack || JSON.stringify(reason),
