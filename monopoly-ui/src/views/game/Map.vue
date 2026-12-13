@@ -152,15 +152,15 @@ export default {
                 console.error('读取地图数据失败:', err);
             } finally {
                 this.loading = false;
-                this.$emit('game-loaded', this.currentPlayerIndex);
+                this.$emit('game-loaded', {currentPlayerIndex: this.currentPlayerIndex, currentPlayerUserId: this.players[this.currentPlayerIndex]?.userId});
             }
         },
         async refreshPlayerIndex(){
             try {
-                const currentPlayerIndex = await getCurrentPlayerIndex();
+                const {currentPlayerIndex, currentPlayerUserId} = await getCurrentPlayerIndex();
                 this.currentPlayerIndex = currentPlayerIndex;
                 console.log('当前玩家索引已刷新:', this.currentPlayerIndex);
-                this.$emit('game-loaded', this.currentPlayerIndex);
+                this.$emit('game-loaded', { currentPlayerIndex, currentPlayerUserId });
             } catch (err) {
                 console.error('刷新当前玩家索引失败:', err);
             }

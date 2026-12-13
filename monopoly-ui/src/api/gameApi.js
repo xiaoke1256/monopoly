@@ -107,7 +107,7 @@ export const getPlayers = async () => {
 export const getCurrentPlayerIndex = async () => {
     try {
         const data = await axios.get(`/game/players/currentIndex`);
-        return data.currentPlayerIndex;
+        return data;
     } catch (error) {
         console.error('Error fetching current player index:', error);
         throw error;

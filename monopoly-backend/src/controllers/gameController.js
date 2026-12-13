@@ -125,7 +125,10 @@ const getPlayers = async (req, res) => {
 
 const getCurrentPlayerIndex = async (req, res) => {
     const game = await queryCurrentGame(req);
-    return success(res, { currentPlayerIndex: game.currentPlayerIndex });
+    const currentPlayerIndex = game.currentPlayerIndex;
+    const currentPlayer = game.players[currentPlayerIndex];
+    const currentPlayerUserId = currentPlayer.userId;
+    return success(res, { currentPlayerIndex, currentPlayerUserId });
 }
 
 const getPlayerInfo = async (req, res) => {

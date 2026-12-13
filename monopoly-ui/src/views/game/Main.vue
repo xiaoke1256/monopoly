@@ -159,8 +159,9 @@ export default {
     this.webSocket = undefined;
   },
   methods: {
-    onGameLoaded(playerIndex) {
-        this.currentPlayerIndex = playerIndex;
+    onGameLoaded({currentPlayerIndex, currentPlayerUserId}) {
+        this.currentPlayerIndex = currentPlayerIndex;
+        this.currentPlayerUserId = currentPlayerUserId;
     },
     checkStatus(){
         getPlayerStatus().then((data) => {
