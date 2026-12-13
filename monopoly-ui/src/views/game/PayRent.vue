@@ -90,7 +90,10 @@ export default {
                             sessionId,
                             action:'closeMsg'
                         });
-                        this.$emit('confirm', { action, currentPlayerIndex, currentPlayerUserId, isWaiting }); 
+                        const timeoutId = setTimeout(() => {
+                            this.$emit('confirm', { action, currentPlayerIndex, currentPlayerUserId, isWaiting });
+                            clearTimeout(timeoutId);
+                        }, 100);
                     }
                 });
                 const sessionId = localStorage.getItem('sessionId');
