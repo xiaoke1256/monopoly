@@ -368,4 +368,14 @@ export const getPlayer = async (playerIndex)=>{
         console.error('Error getting player info:', error);
         throw error;
     }
-}     
+}
+
+export const isObserver = async ()=>{
+    try {
+        const data = await axios.get(`/game/isObserver`);
+        return data?.isObserver;
+    } catch (error) {
+        console.error('Error checking if observer:', error);
+        throw error;
+    }
+}  

@@ -1225,6 +1225,16 @@ const getFinalPlayer = async (req, res)=>{
     }
     return success(res, players[0].toObject({getters: true })); 
 }
+
+const isObserver = async (req, res) => {
+    const user = getCurrentUser(req);
+    const game = await queryCurrentGame(req);  
+    const observers = game.observers || [];
+    console.log("observers:", observers.map((o)=>String(o)));
+    console.log("current user id:", String(user.id));
+    const isObserver = observers.map((o)=>String(o)).includes(String(user.id));
+    return success(res, { isObserver });
+}
         
 
 export {
@@ -1263,5 +1273,6 @@ export {
     getBankruptInfo,
     getBankruptInfos,
     bankrupt,
-    getFinalPlayer
+    getFinalPlayer,
+    isObserver
 };

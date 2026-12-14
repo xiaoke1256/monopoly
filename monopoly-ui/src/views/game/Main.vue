@@ -81,7 +81,7 @@ import GModal from '@/components/Modal.vue';
 import Message from './Message.vue';
 import Chance from './Chance.vue';
 import Sucess from './Sucess.vue';
-import { getPlayerStatus,getDiceValue,movePlayer,onArrived,postEndTurn } from '@/api/gameApi.js';
+import { getPlayerStatus,getDiceValue,movePlayer,onArrived,postEndTurn,isObserver } from '@/api/gameApi.js';
 import { createWebSocket, closeWebSocket,send } from '../../util/socketUtils.js'
 import RoomNo from './RoomNo.vue';
 
@@ -148,6 +148,14 @@ export default {
                 this.showSecurityCompanyModal = data.modal
             }else if(data.modalName==='success'){
                 this.showSuccessModal = data.modal
+            }else if(data.modalName==='roomNo'){
+                if(data.modal){
+                    if(await isObserver()){
+                        this.showRoomNoModal = data.modal
+                    }
+                }else{
+                    this.showRoomNoModal = false
+                }
             }
         }else if(data.action==='afterSecurityCompany'){
             this.handleDiceRolled();
@@ -499,6 +507,11 @@ export default {
             this.$refs.map.refreshPlayerIndex();
         }
     },
+    showRoomNoModal(newValue){
+        console.log("newValue:",newValue)
+        //发送websocket给其他玩家。
+        this.sendWsOnModalChange('roomNo',newValue)
+    }
   }
 }
 </script>

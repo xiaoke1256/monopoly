@@ -34,7 +34,8 @@ import { dice,
     getFinalPlayer,
     hasRoleOperPermission,
     getPlayerInfo,
-    getCurrentPlayerIndex
+    getCurrentPlayerIndex,
+    isObserver
  } from '../controllers/gameController.js';
 
 import { sendMsgToMain,
@@ -81,6 +82,8 @@ gameRouter.post('/player/:playerIndex/bankrupt', bankrupt);
 gameRouter.get('/player/final', getFinalPlayer);
 
 gameRouter.get('/player/:playerIndex',getPlayerInfo);
+
+gameRouter.get('/isObserver',isObserver);
 
 //以下与 websocket有关
 gameRouter.post('/ws/sendToMain', sendMsgToMain);
