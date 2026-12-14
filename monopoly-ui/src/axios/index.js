@@ -11,6 +11,9 @@ axiosInst.interceptors.request.use(config => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  // 禁用浏览器缓存，避免发 If-Modified-Since / If-None-Match 触发 304
+  config.headers['Cache-Control'] = 'no-cache';
+  config.headers['Pragma'] = 'no-cache';
   return config
 })
 
