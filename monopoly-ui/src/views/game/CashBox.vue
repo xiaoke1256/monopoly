@@ -37,8 +37,7 @@
             </div>
         </div>
         <div class="box-space">
-        </div>
-        <div class="box-space">
+            <div>{{ paymentMsg }}</div>
         </div>
         <div class="box-row">
             <div style="width: 10%;">
@@ -142,12 +141,14 @@ export default {
             },
             exchangeing:false,
             yourPlayer: undefined,
+            otherPlayer: undefined,
             webSocket: undefined,
         }
     },
     async mounted(){
         console.log("mounted.....");
         this.yourPlayer = await getPlayer(this.yourPlayerIndex);
+        this.otherPlayer = await getPlayer(this.otherPlayerIndex);
         this.webSocket = createWebSocket('/ws/game/cashBox',
             (data)=>{
                 if (data.action==='selectMoney' ){
@@ -692,6 +693,19 @@ export default {
         isYourTurn(){
             const userInfo = JSON.parse(localStorage.getItem('userInfo'));
             return this.yourPlayer?.userId === userInfo.id;
+        },
+        paymentMsg(){
+            if(this.payAmount===0){
+                return '';
+            }
+            const otherName = this.otherPlayerIndex < 0 ? '柜坊': this.otherPlayer?.name || '';
+            if(this.payAmount>0){
+                return `请向${otherName}支付 ${this.payAmount}文`;
+            }else if(this.payAmount<0){
+                return `请从${otherName}收取 ${-this.payAmount}文`;
+            }else{
+                return '';
+            }
         }
     },
     watch:{
