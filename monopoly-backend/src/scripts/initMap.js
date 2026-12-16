@@ -134,14 +134,14 @@ const initMap = async () => {
         price: 2000, rent: 1200, upgradeCost: 300, buildingCost: 1000, mortgageValue: 1600,
         buildStyle:{
           lv1:{
-            image:'shop-lv1',
-            textStyle:{top:"-2%",marginTop:"15%"},
-            colorStyle:{width:'20%',height:'60%',position: 'relative',left:'20%',top:'20%'}
+            image:'tower1-lv1',
+            textStyle:{top:"-2%",marginTop:"15%",display:'none'},
+            colorStyle:{width:'20%',height:'60%',position: 'relative',left:'20%',top:'15%'}
           },
           lv2:{
-            image:'shop-lv2',
-            textStyle:{top:"-2%",marginTop:"11%"},
-            colorStyle:{width:'20%',height:'100%',position: 'relative',left:'20%'}
+            image:'tower1-lv2',
+            textStyle:{top:"-2%",marginTop:"11%",display:'none'},
+            colorStyle:{width:'20%',height:'100%',position: 'relative',left:'15%'}
           },
           lv3:{
             image:'shop-lv3',

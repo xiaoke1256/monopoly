@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 16.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="200px"
+	 height="250px" viewBox="0 0 200 250" enable-background="new 0 0 200 250" xml:space="preserve">
+
+<defs>
+	<filter id="Adobe_OpacityMaskFilter" filterUnits="userSpaceOnUse" x="0" y="0" width="220" height="250">
+		<feColorMatrix  type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
+	</filter>
+</defs>
+<mask maskUnits="userSpaceOnUse" x="0" y="0" width="220" height="250" id="lanternMask">
+	<rect x="0" fill="#FFFFFF" filter="url(#Adobe_OpacityMaskFilter)" width="220" height="250"/>
+	<ellipse cx="45.5" cy="175" rx="8.534" ry="6.928"/>
+</mask>
+<g mask="url(#lanternMask)">
+<g id="辅助线" display="none">
+	<line display="inline" fill="none" stroke="#040000" stroke-miterlimit="10" x1="29.719" y1="230.672" x2="64.699" y2="1.027"/>
+	<line display="inline" fill="none" stroke="#040000" stroke-miterlimit="10" x1="170.698" y1="230.672" x2="135.719" y2="1.027"/>
+</g>
+<g id="图层_5">
+	<g>
+		<path fill="#437B44" stroke="#296835" stroke-width="0.5" stroke-miterlimit="10" d="M26.517,184.762
+			c-3.887,0.47-8.984-2.351-12.547-3.775c-2.196-0.878-4.68-1.812-5.891-4.124c-1.873-3.582-1.561-8.501-0.105-11.989
+			c2.359-5.66,4.508-10.404,3.956-16.977c-0.188-2.248-2.097-6.005-0.845-7.766c0.971-1.363-1.109-1.82,0.499-3.051
+			c1.908-1.456,1.965-2.938,3.211-5.042c1.14-1.922,5.234-8.341,7.466-9.332c1.634-0.726,7.995-3.366,9.8-3.951
+			c3.593-1.161,6.43,2.452,8.389-0.392c1.908-2.77,1.812-6.941,5.82-5.941c2.553,0.638,6.199,2.868,8.599,4.04
+			c3.247,1.586,6.014,4.001,9.144,5.767c1.683,0.951,2.128,0.532,2.995,2.172c1.112,2.101,0.321,5.814,1.022,8.118
+			c1.111,3.65,2.638,5.769,2.614,9.735c-0.019,3.152,0.326,6.087-0.871,9.009c-2.251,5.495-1.813,11.283-3.89,16.873
+			c-0.863,2.32-1.959,4.138-3.682,5.988c-3.48,3.742-9.723,1.731-12.731,5.084c-1.095,1.222-0.992,3.492-2.121,4.89
+			c-1.461,1.812-4.354,2.496-6.521,3.07"/>
+		<path fill="#73572C" stroke="#322A1D" stroke-width="0.5" stroke-miterlimit="10" d="M29.5,199.809
+			c0-15.138-4-27.388-8.945-27.388l1.789-5.72c0,2.829,4.535,5.117,10.138,5.117l0.597,0.903c0-5.822,7.601-10.534,16.995-10.534
+			l-2.387,8.427c-4.45,0-8.049,12.789-8.049,28.594"/>
+	</g>
+</g>
+<g id="图层_4">
+	<g>
+		<rect x="3" y="201.897" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="75.479" height="5.617"/>
+		<g>
+			<rect x="27.032" y="201.476" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="28.763" cy="200.291" rx="2.146" ry="1.517"/>
+		</g>
+		<g>
+			<rect x="77.229" y="201.476" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="78.961" cy="200.291" rx="2.146" ry="1.517"/>
+		</g>
+		<g>
+			<rect x="52.131" y="201.476" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="53.861" cy="200.291" rx="2.146" ry="1.517"/>
+		</g>
+	</g>
+	<g>
+		<rect x="122.521" y="202.235" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="75.479" height="5.617"/>
+		<g>
+			<rect x="170.506" y="201.813" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="172.237" cy="200.629" rx="2.146" ry="1.517"/>
+		</g>
+		<g>
+			<rect x="120.309" y="201.813" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="122.039" cy="200.629" rx="2.146" ry="1.517"/>
+		</g>
+		<g>
+			<rect x="145.407" y="201.813" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="147.139" cy="200.629" rx="2.146" ry="1.517"/>
+		</g>
+	</g>
+	
+		<rect x="3.312" y="205.116" fill="#C8D4D1" stroke="#8D8F92" stroke-width="0.5" stroke-miterlimit="10" width="192.554" height="33.334"/>
+</g>
+<g id="图层_1">
+	<rect x="40.628" y="197.07" fill="#A19C7A" width="112.954" height="34.729"/>
+	<g>
+		<ellipse fill="#A19C7A" cx="97.1" cy="3.463" rx="3.886" ry="4.04"/>
+		<ellipse fill="#A19C7A" cx="97.1" cy="-2.36" rx="2.763" ry="4.414"/>
+		<polygon fill="#A19C7A" points="94.193,-5.417 97.1,-10.663 100.008,-5.417 		"/>
+	</g>
+	<g>
+		<path fill="#2C2C28" d="M103.959,231.698c-1.963,0-14.966,0.034-16.517,0.034v-9.636c0-1.169,0.633-9.562,7.822-9.54
+			c8.568,0.026,8.694,8.371,8.694,9.54V231.698z"/>
+		<polygon fill="#47443C" points="103.257,225.237 86.979,231.799 103.257,231.799 		"/>
+	</g>
+	<g>
+		<polygon fill="#2B3939" points="46.882,179.85 37.988,182.701 37.988,197.534 46.882,197.534 		"/>
+		<polygon fill="#171D1D" points="147.5,179.85 156.395,182.701 156.395,197.534 147.5,197.534 		"/>
+		<polygon fill="#39494B" points="156.338,197.534 37.988,197.534 45.254,191.243 148.786,191.243 		"/>
+		<polygon fill="#2C2C24" points="153.749,201.005 40.534,201.005 37.912,197.505 156.371,197.505 		"/>
+	</g>
+	<rect x="45.312" y="166.581" fill="#A19C7A" width="103.587" height="24.799"/>
+	<g>
+		<polygon fill="#2B3939" points="51.251,150.384 42.357,153.234 42.357,167.117 51.251,167.117 		"/>
+		<polygon fill="#171D1D" points="142.767,150.384 151.661,153.234 151.661,167.117 142.767,167.117 		"/>
+		<polygon fill="#39494B" points="151.969,167.117 42.357,167.117 49.623,160.825 144.416,160.825 		"/>
+		<polygon fill="#2C2C24" points="148.803,170.588 44.904,170.588 42.282,167.088 151.425,167.088 		"/>
+	</g>
+	<rect x="49.609" y="135.786" fill="#A19C7A" width="94.993" height="25.119"/>
+	<g>
+		<polygon fill="#2B3939" points="55.621,119.966 46.728,122.818 46.728,135.751 55.621,135.751 		"/>
+		<polygon fill="#171D1D" points="138.942,119.966 147.837,122.818 147.837,135.751 138.942,135.751 		"/>
+		<polygon fill="#39494B" points="147.929,135.751 46.728,135.751 53.993,129.458 140.377,129.458 		"/>
+		<polygon fill="#2C2C24" points="144.433,139.22 49.273,139.22 46.651,135.722 147.929,135.722 		"/>
+	</g>
+	<rect x="53.903" y="109.075" fill="#A19C7A" width="86.404" height="20.448"/>
+	<g>
+		<polygon fill="#2B3939" points="60.246,94.267 51.352,97.119 51.352,109.101 60.246,109.101 		"/>
+		<polygon fill="#171D1D" points="134.792,94.267 143.686,97.119 143.686,109.101 134.792,109.101 		"/>
+		<polygon fill="#39494B" points="143.559,109.101 51.397,109.101 57.79,102.809 136.881,102.809 		"/>
+		<polygon fill="#2C2C24" points="140.282,112.571 53.946,112.571 51.325,109.071 143.777,109.071 		"/>
+	</g>
+	<rect x="57.604" y="81.104" fill="#A19C7A" width="79.003" height="21.841"/>
+	<g>
+		<polygon fill="#2B3939" points="63.742,67.955 54.848,70.806 54.848,81.837 63.742,81.837 		"/>
+		<polygon fill="#171D1D" points="131.297,67.955 140.189,70.806 140.189,81.837 131.297,81.837 		"/>
+		<polygon fill="#39494B" points="140.282,81.837 54.894,81.837 61.285,75.546 133.604,75.546 		"/>
+		<polygon fill="#2C2C24" points="136.786,85.307 57.442,85.307 54.82,81.807 140.282,81.807 		"/>
+	</g>
+	<rect x="60.875" y="55.414" fill="#A19C7A" width="72.459" height="20.175"/>
+	<g>
+		<polygon fill="#2B3939" points="67.238,42.344 58.343,45.195 58.343,55.276 67.238,55.276 		"/>
+		<polygon fill="#171D1D" points="128.073,42.284 136.968,45.136 136.968,55.216 128.073,55.216 		"/>
+		<polygon fill="#39494B" points="136.786,55.276 58.389,55.276 64.781,48.984 129.233,48.984 		"/>
+		<polygon fill="#2C2C24" points="133.582,58.746 60.938,58.746 58.316,55.246 137.077,55.246 		"/>
+	</g>
+	<rect x="64.798" y="29.778" fill="#A19C7A" width="64.614" height="19.403"/>
+	<g>
+		<polygon fill="#171D1D" points="100.037,6.175 114.395,13.772 131.824,21.012 131.824,30.143 101.082,30.143 		"/>
+		<polygon fill="#2B3939" points="93.991,6.096 79.633,13.692 62.203,20.933 62.203,30.063 92.945,30.063 		"/>
+		<polygon fill="#39494B" points="132.035,30.063 62.176,30.063 68.567,23.772 125.155,23.772 		"/>
+		<polygon fill="#2C2C24" points="129.413,33.533 64.797,33.533 62.176,30.033 132.035,30.033 		"/>
+	</g>
+	<polygon fill="#39494B" points="67.791,24.334 82.812,14.972 93.991,6.096 100.32,6.174 111.957,15.386 125.535,24.334 	"/>
+	<g>
+		<path fill="#2C2C28" d="M103.048,191.291c-1.753,0-13.359,0.029-14.744,0.029v-8.638c0-1.05,0.565-8.573,6.982-8.555
+			c7.648,0.024,7.762,7.505,7.762,8.555V191.291z"/>
+		<polygon fill="#47443C" points="102.422,185.499 87.891,191.38 102.422,191.38 		"/>
+	</g>
+	<g>
+		<path fill="#2C2C28" d="M102.468,160.821c-1.617,0-12.336,0.028-13.615,0.028v-8.007c0-0.972,0.522-7.948,6.448-7.93
+			c7.063,0.022,7.167,6.958,7.167,7.93V160.821z"/>
+		<polygon fill="#47443C" points="101.889,155.453 88.471,160.905 101.889,160.905 		"/>
+	</g>
+	<g>
+		<path fill="#2C2C28" d="M102.286,129.446c-1.576,0-12.017,0.025-13.262,0.025v-7.379c0-0.896,0.508-7.324,6.281-7.308
+			c6.88,0.02,6.981,6.411,6.981,7.308V129.446z"/>
+		<polygon fill="#47443C" points="101.723,124.498 88.653,129.522 101.723,129.522 		"/>
+	</g>
+	<g>
+		<path fill="#2C2C28" d="M101.271,102.876c-1.34,0-10.228,0.022-11.288,0.022v-6.715c0-0.815,0.433-6.665,5.346-6.65
+			c5.856,0.018,5.942,5.835,5.942,6.65V102.876z"/>
+		<polygon fill="#47443C" points="100.792,98.373 89.667,102.946 100.792,102.946 		"/>
+	</g>
+	<g>
+		<path fill="#2C2C28" d="M100.764,75.519c-1.224,0-9.333,0.023-10.301,0.023v-6.758c0-0.821,0.396-6.708,4.879-6.694
+			c5.344,0.02,5.422,5.873,5.422,6.694V75.519z"/>
+		<polygon fill="#47443C" points="100.327,70.987 90.174,75.589 100.327,75.589 		"/>
+	</g>
+	<g>
+		<path fill="#2C2C28" d="M100.692,49.118c-1.208,0-9.207,0.021-10.161,0.021V42.97c0-0.749,0.39-6.123,4.812-6.109
+			c5.271,0.017,5.35,5.36,5.35,6.109V49.118z"/>
+		<polygon fill="#47443C" points="100.26,44.981 90.247,49.182 100.26,49.182 		"/>
+	</g>
+</g>
+<g id="图层_3">
+	<g>
+		<g>
+			<rect x="1.717" y="201.116" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="3.448" cy="199.932" rx="2.147" ry="1.517"/>
+		</g>
+		<rect x="2.634" y="202.97" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="1.824" height="11.111"/>
+		<g>
+			<rect x="1.747" y="212.526" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="3.478" cy="211.342" rx="2.146" ry="1.517"/>
+		</g>
+		<rect x="2.634" y="214.673" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="1.824" height="11.111"/>
+		<g>
+			<rect x="1.416" y="223.937" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="3.146" cy="222.752" rx="2.146" ry="1.517"/>
+		</g>
+		<rect x="2.327" y="225.818" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="1.824" height="11.111"/>
+	</g>
+	<g>
+		<rect x="2.813" y="235.769" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="75.478" height="5.617"/>
+		<g>
+			<rect x="77.042" y="235.347" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="78.773" cy="234.162" rx="2.146" ry="1.517"/>
+		</g>
+		<g>
+			<rect x="51.943" y="235.347" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="53.674" cy="234.162" rx="2.146" ry="1.517"/>
+		</g>
+		<g>
+			<rect x="26.844" y="235.347" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="28.575" cy="234.162" rx="2.146" ry="1.517"/>
+		</g>
+		<g>
+			<rect x="1.717" y="235.347" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="3.448" cy="234.162" rx="2.146" ry="1.517"/>
+		</g>
+	</g>
+	<g>
+		<g>
+			<rect x="195.092" y="201.498" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.463" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="196.824" cy="200.313" rx="2.147" ry="1.517"/>
+		</g>
+		<rect x="196.009" y="203.352" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="1.824" height="11.111"/>
+		<g>
+			<rect x="195.122" y="212.908" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="196.854" cy="211.724" rx="2.146" ry="1.517"/>
+		</g>
+		<rect x="196.009" y="215.055" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="1.824" height="11.111"/>
+		<g>
+			<rect x="194.791" y="224.318" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="196.521" cy="223.134" rx="2.146" ry="1.517"/>
+		</g>
+		<rect x="195.702" y="226.2" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="1.824" height="11.111"/>
+	</g>
+	<g>
+		<rect x="120.88" y="235.769" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="75.479" height="5.617"/>
+		<g>
+			<rect x="195.109" y="235.347" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="196.841" cy="234.162" rx="2.146" ry="1.517"/>
+		</g>
+		<g>
+			<rect x="170.011" y="235.347" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="171.741" cy="234.162" rx="2.146" ry="1.517"/>
+		</g>
+		<g>
+			<rect x="144.912" y="235.347" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="146.643" cy="234.162" rx="2.146" ry="1.517"/>
+		</g>
+		<g>
+			<rect x="119.785" y="235.347" fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" width="3.462" height="6.039"/>
+			<ellipse fill="#B0B0B4" stroke="#8D8F92" stroke-miterlimit="10" cx="121.516" cy="234.162" rx="2.146" ry="1.517"/>
+		</g>
+	</g>
+</g>
+<g id="图层_6">
+	
+		<rect x="12.449" y="163.706" transform="matrix(0.9707 -0.2403 0.2403 0.9707 -38.9065 12.1899)" fill="#4F2827" stroke="#040000" stroke-miterlimit="10" width="36.153" height="3.813"/>
+	<rect x="21.651" y="158.35" fill="#4F2827" stroke="#040000" stroke-miterlimit="10" width="5.141" height="88.724"/>
+	<g id="lv3" display="none">
+		<line display="inline" fill="none" stroke="#E72A1A" stroke-miterlimit="10" x1="46.092" y1="163.184" x2="46.092" y2="165.787"/>
+		<path display="inline" fill="none" stroke="#E72A1A" stroke-width="3" stroke-miterlimit="10" d="M45.831,212.598
+			c0,4.162-0.603,5.813-1.506,8.125"/>
+		
+			<line display="inline" fill="none" stroke="#E72A1A" stroke-width="3" stroke-miterlimit="10" x1="45.764" y1="194.835" x2="45.764" y2="197.909"/>
+		
+			<line display="inline" fill="none" stroke="#E72A1A" stroke-width="3" stroke-miterlimit="10" x1="46.169" y1="177.93" x2="46.169" y2="181.002"/>
+	</g>
+	<g id="lv2" display="none">
+		
+			<line display="inline" fill="none" stroke="#E72A1A" stroke-width="3" stroke-miterlimit="10" x1="46.189" y1="180.283" x2="46.189" y2="183.359"/>
+		<path display="inline" fill="none" stroke="#E72A1A" stroke-width="3" stroke-miterlimit="10" d="M45.938,196.419
+			c0,4.162-1.405,5.615-2.311,7.925"/>
+		<line display="inline" fill="none" stroke="#E72A1A" stroke-miterlimit="10" x1="46.24" y1="163.279" x2="46.24" y2="166.492"/>
+	</g>
+	<g id="lv1">
+		<path fill="none" stroke="#E72A1A" stroke-width="3" stroke-miterlimit="10" d="M45.251,182.482c0,4.162-0.603,5.815-1.506,8.125"
+			/>
+		<line fill="none" stroke="#E72A1A" stroke-miterlimit="10" x1="46.055" y1="163.561" x2="46.055" y2="166.773"/>
+	</g>
+</g>
+</g>
+</svg>
