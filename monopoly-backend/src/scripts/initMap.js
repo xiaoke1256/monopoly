@@ -217,6 +217,24 @@ const initMap = async () => {
             cell.buildingImage = 'building4';
         }else if (cell.type === 'security-company') {
             cell.buildingImage = 'building4';
+        }else if (cell.name === '大雁塔') {
+            cell.buildStyle = {
+                "lv1":{
+                    image:'tower1-lv1',
+                    textStyle:{top:"-2%",marginTop:"15%",display:'none'},
+                    colorStyle:{width:'20%',height:'60%',position: 'relative',left:'15%',top:'15%'}
+                },
+                "lv2":{
+                    image:'tower1-lv2',
+                    textStyle:{top:"-2%",marginTop:"11%",display:'none'},
+                    colorStyle:{width:'20%',height:'100%',position: 'relative',left:'15%'}
+                },
+                "lv3":{
+                    image:'shop-lv3',
+                    textStyle:{top:"-2%",marginTop:"11%"},
+                    colorStyle:{borderRadius: '50% / 7%',width:'8%',height:'65%',position: 'relative',left:'18.94%'}
+                }
+            };
         }else if(cell.position<=10){
             if(cell.type==='property'){
                 cell.buildStyle={
