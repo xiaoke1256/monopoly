@@ -155,6 +155,7 @@ const dice = async (req, res)=>{
     if(game){
         //检查是否有权限
         if(game.playerStatus !== 'before-dice'){
+            console.error('GAME_STATE_ERROR', '游戏状态错误', 400)
             return fail(res, 'GAME_STATE_ERROR', '游戏状态错误', 400);
         }
         game.currentDice = diceResult;
