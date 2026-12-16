@@ -144,8 +144,8 @@ const initMap = async () => {
             colorStyle:{width:'20%',height:'100%',position: 'relative',left:'15%'}
           },
           lv3:{
-            image:'shop-lv3',
-            textStyle:{top:"-2%",marginTop:"11%"},
+            image:'tower1-lv3',
+            textStyle:{top:"-2%",marginTop:"11%",display:'none'},
             colorStyle:{width:'20%',height:'100%',position: 'relative',left:'20%'}
           }
         }
@@ -230,7 +230,7 @@ const initMap = async () => {
                     colorStyle:{width:'20%',height:'100%',position: 'relative',left:'15%'}
                 },
                 "lv3":{
-                    image:'shop-lv3',
+                    image:'tower1-lv3',
                     textStyle:{top:"-2%",marginTop:"11%"},
                     colorStyle:{borderRadius: '50% / 7%',width:'8%',height:'65%',position: 'relative',left:'18.94%'}
                 }
