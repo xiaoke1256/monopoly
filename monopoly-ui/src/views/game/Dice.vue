@@ -14,6 +14,7 @@
 <script>
 import { dice,hasRolePermission,getPlayer,getDiceValue } from '@/api/gameApi.js';
 import { createWebSocket, closeWebSocket,send } from '../../util/socketUtils.js'
+import { uploadLog } from '../../api/systemApi.js'
 
 export default {
   name: 'DiceComponent ',
@@ -32,6 +33,9 @@ export default {
       webSocket: undefined,
       modalIsShowing: false,
       hasPermission:false,
+      player:{
+        name:''
+      }
     }
   },
   methods:{
@@ -59,6 +63,7 @@ export default {
         //向后台发送开始掷骰子的消息
         if(this.hasPermission){
           console.log("向后台发送开始掷骰子的消息。。。。");
+          uploadLog({logContent:`向后台发送开始掷骰子的消息`});
           send(this.webSocket,{action:'startDice',message:'开始掷骰子',sessionId:this.sessionId})
         }
       }
@@ -68,6 +73,7 @@ export default {
         if(!this.hasPermission){
           return;
         }
+        uploadLog({logContent:`触发后台掷骰子事件`});
         this.dice = (await dice());
         setTimeout(
           ()=>{
@@ -103,7 +109,8 @@ export default {
     //开启socket
     this.webSocket = createWebSocket('/ws/game/dice',
         async (data)=>{
-            if (data.action==='startDice' ){
+          uploadLog({logContent:`从 “/ws/game/dice” 收到WebSocket消息:${JSON.stringify(data)}`})
+          if (data.action==='startDice' ){
             this.doDice({ignorePermission:true});
           } else if( data.action==='diced' ){
             //掷骰子完成，从后台获取 diceValue 触发下一步事件
@@ -124,7 +131,7 @@ export default {
   },
   computed:{
     playerName(){
-      return this.player.name
+      return this.player?.name
     }
   },
   watch:{
