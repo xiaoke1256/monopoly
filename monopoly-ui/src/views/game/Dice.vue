@@ -75,11 +75,12 @@ export default {
         }
         uploadLog({logContent:`触发后台掷骰子事件`});
         this.dice = (await dice());
-        setTimeout(
+        const timeoutId = setTimeout(
           ()=>{
             this.isRolling = false;
             //关掉窗口，触发下一步事件
             send(this.webSocket,{action:'onCloseModal',message:'即将关闭窗口',sessionId:this.sessionId})
+            clearTimeout(timeoutId);
             this.$emit('diceRolled',this.dice);
           }
           ,
@@ -90,9 +91,10 @@ export default {
       this.$nextTick(()=>{
         this.dice=Math.ceil(Math.random()*6);
         console.log("(9-limit)*100:",((9-limit)*100));
-        setTimeout(
+        const setTimeoutId = setTimeout(
           ()=>{
             this.doDice({limit:limit-1,ignorePermission})
+            clearTimeout(setTimeoutId);
           }
           ,
           (8-limit)*100
