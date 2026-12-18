@@ -1,6 +1,6 @@
 import axios from '@/axios';
 
-export const uploadLog = async ({logContent, error, level})=>{
+export const uploadLog = async ({logContent, error, level='info'})=>{
     try {
         let msg = `${logContent?logContent:''}`;
         if(error && msg.length>0) {

@@ -4,9 +4,10 @@ import { success, fail } from '../utils/response.js';
 
 export const saveLog = async (req, res)=>{
     try {
+        const logTime = Date.now();
         const {sessionId, id:userId} = getUserInfo(req)||{};
         const {logContent,level='info'} = req.body;
-        const log = await Log.create({sessionId,userId,logContent,level});
+        const log = await Log.create({sessionId,userId,logContent,level,logTime});
         return success(res, { logId: log._id });
     } catch (error) {
         console.error('Error saving log:', error);
