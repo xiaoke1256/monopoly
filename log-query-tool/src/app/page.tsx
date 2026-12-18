@@ -380,7 +380,7 @@ export default function Home() {
                           'ui-monospace, SFMono-Regular, Menlo, monospace',
                       }}
                     >
-                      {dayjs(row.logTime).format('YYYY-MM-DD HH:mm:ss')}
+                      {dayjs(row.logTime).format('YYYY-MM-DD HH:mm:ss.SSS')}
                     </TableCell>
                     <TableCell>
                       <Chip
