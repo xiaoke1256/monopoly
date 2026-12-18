@@ -70,11 +70,18 @@ export default {
       console.log("limit:",limit);
       if(limit===0){
         //如果无权限操作则等待 WebSocket触发。
+        uploadLog({logContent:`this.hasPermission:${this.hasPermission},ignorePermission:${ignorePermission},playerIndex:${this.playerIndex}`});
         if(!this.hasPermission){
           return;
         }
         uploadLog({logContent:`触发后台掷骰子事件`});
-        this.dice = (await dice());
+        try {
+          this.dice = (await dice());
+        } catch (error) {
+          console.error("掷骰子失败：",error);
+          uploadLog({logContent:`掷骰子失败`,error,level:'error'});
+          return;//可能是因为状态问题引起，所以可忽略
+        }
         const timeoutId = setTimeout(
           ()=>{
             this.isRolling = false;
@@ -103,10 +110,12 @@ export default {
     }
   },
   async mounted() {
+    uploadLog({logContent:`DiceComponent mounted,playerIndex:${this.playerIndex}`});
     this.dice=Math.ceil(Math.random()*6);
     this.hasPermission = await hasRolePermission();
     this.player = await getPlayer(this.playerIndex);
     this.sessionId = localStorage.getItem('sessionId');
+    uploadLog({logContent:`DiceComponent mounted:hasPermission:${this.hasPermission},playerName:${this.player?.name}`});
 
     //开启socket
     this.webSocket = createWebSocket('/ws/game/dice',
@@ -139,11 +148,19 @@ export default {
   watch:{
     playerIndex(newVal,oldVal){
       //本控件有可能没有经历过卸载再重载的过程，而是直接修改了 playerIndex。
+      uploadLog({logContent:`playerIndex changed:${newVal},${oldVal}`})
       console.log("playerIndex changed:",newVal,oldVal);
       getPlayer(newVal).then((player)=>{
         this.player = player;
       }).catch((error)=>{
         console.error("获取玩家信息失败：",error);
+        uploadLog({logContent:`获取玩家信息失败`,error,level:'error'});
+      });
+      hasRolePermission().then((hasPermission)=>{
+        this.hasPermission = hasPermission;
+      }).catch((error)=>{
+        console.error("获取权限信息失败：",error);
+        uploadLog({logContent:`获取权限信息失败`,error,level:'error'});
       });
       this.isRolling = false;
       if(this.modalIsShowing){

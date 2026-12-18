@@ -84,6 +84,7 @@ import Sucess from './Sucess.vue';
 import { getPlayerStatus,getDiceValue,movePlayer,onArrived,postEndTurn,isObserver } from '@/api/gameApi.js';
 import { createWebSocket, closeWebSocket,send } from '../../util/socketUtils.js'
 import RoomNo from './RoomNo.vue';
+import { uploadLog } from '../../api/systemApi.js'
 
 export default {
   name: 'MainIndex',
@@ -105,6 +106,7 @@ export default {
   },
   data() {
     return {
+      changingShowModal:false,
       showRoomNoModal:false,
       showDiceModal:false,
       showBuyPropertyModal:false,
@@ -125,9 +127,12 @@ export default {
     //初始化webSocket
     this.webSocket = createWebSocket('/ws/game/main', async (data)=>{
         if (data.action==='showModal' ){
+            this.changingShowModal = true;
             if(data.modal){
+                uploadLog({logContent:`打开窗口前刷新一下PlayerIndex，打开弹窗:${data.modalName}`})
                 //打开窗口之前要刷新一下 playerIndex。
                 await this.$refs.map.refreshPlayerIndex();
+                uploadLog({logContent:`刷新完毕，打开弹窗:${data.modalName}`})
             }
 
             if( data.modalName==='dice'){
@@ -170,6 +175,7 @@ export default {
     onGameLoaded({currentPlayerIndex, currentPlayerUserId}) {
         this.currentPlayerIndex = currentPlayerIndex;
         this.currentPlayerUserId = currentPlayerUserId;
+        uploadLog({logContent:`索引已刷新，当前玩家索引:${currentPlayerIndex}, 当前玩家ID:${currentPlayerUserId}`});
     },
     checkStatus(){
         getPlayerStatus().then((data) => {
@@ -408,6 +414,7 @@ export default {
             if (!this.webSocket || this.webSocket.readyState === WebSocket.CLOSED  || this.webSocket.readyState === WebSocket.CLOSING) {
                 //先打日志，以后想办法实现重连机制
                 console.warn(`WebSocket is ${this.webSocket?.readyState}.`);
+                uploadLog({logContent:`WebSocket is ${this.webSocket?.readyState}.`,level:'warn'});
             }
             send(this.webSocket,{
                 sessionId,
@@ -430,12 +437,20 @@ export default {
   },
   watch: {
     showDiceModal(newValue){
+        if(this.changingShowModal){
+            this.changingShowModal = false;
+            return;
+        }
+        uploadLog({logContent:`打开或关闭掷骰子弹窗:${newValue}`})
         console.log("打开或关闭掷骰子弹窗:",newValue)
-        console.log("newValue:",newValue)
         //发送websocket给其他玩家。
         this.sendWsOnModalChange('dice',newValue)
     },
     showPayRentModal(newValue){
+        if(this.changingShowModal){
+            this.changingShowModal = false;
+            return;
+        }
         console.log("newValue:",newValue)
         //发送websocket给其他玩家。
         this.sendWsOnModalChange('payRent',newValue)
@@ -445,6 +460,10 @@ export default {
         }
     },
     showBuyPropertyModal(newValue){
+        if(this.changingShowModal){
+            this.changingShowModal = false;
+            return;
+        }
         console.log("newValue:",newValue)
         //发送websocket给其他玩家。
         this.sendWsOnModalChange('buyProperty',newValue)
@@ -454,6 +473,10 @@ export default {
         }
     },
     showUpgradePropertyModal(newValue){
+        if(this.changingShowModal){
+            this.changingShowModal = false;
+            return;
+        }
         console.log("newValue:",newValue)
         //发送websocket给其他玩家。
         this.sendWsOnModalChange('upgradeProperty',newValue)
@@ -463,6 +486,10 @@ export default {
         }
     },
     showMessageModal(newValue){
+        if(this.changingShowModal){
+            this.changingShowModal = false;
+            return;
+        }
         console.log("newValue:",newValue)
         //发送websocket给其他玩家。
         this.sendWsOnModalChange('message',newValue)
@@ -472,6 +499,10 @@ export default {
         }
     },
     showSecurityCompanyModal(newValue){
+        if(this.changingShowModal){
+            this.changingShowModal = false;
+            return;
+        }
         console.log("newValue:",newValue)
         //发送websocket给其他玩家。
         this.sendWsOnModalChange('securityCompany',newValue)
@@ -481,6 +512,10 @@ export default {
         }
     },
     showQuestionModal(newValue){
+        if(this.changingShowModal){
+            this.changingShowModal = false;
+            return;
+        }
         console.log("newValue:",newValue)
         //发送websocket给其他玩家。
         this.sendWsOnModalChange('question',newValue)
@@ -490,6 +525,10 @@ export default {
         }
     },
     showChanceModal(newValue){
+        if(this.changingShowModal){
+            this.changingShowModal = false;
+            return;
+        }
         console.log("newValue:",newValue)
         //发送websocket给其他玩家。
         this.sendWsOnModalChange('chance',newValue)
@@ -499,6 +538,10 @@ export default {
         }
     },
     showSuccessModal(newValue){
+        if(this.changingShowModal){
+            this.changingShowModal = false;
+            return;
+        }
         console.log("newValue:",newValue)
         //发送websocket给其他玩家。
         this.sendWsOnModalChange('success',newValue)
@@ -508,6 +551,10 @@ export default {
         }
     },
     showRoomNoModal(newValue){
+        if(this.changingShowModal){
+            this.changingShowModal = false;
+            return;
+        }
         console.log("newValue:",newValue)
         //发送websocket给其他玩家。
         this.sendWsOnModalChange('roomNo',newValue)
