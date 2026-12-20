@@ -81,7 +81,7 @@ import GModal from '@/components/Modal.vue';
 import Message from './Message.vue';
 import Chance from './Chance.vue';
 import Sucess from './Sucess.vue';
-import { getPlayerStatus,getDiceValue,movePlayer,onArrived,postEndTurn,isObserver } from '@/api/gameApi.js';
+import { getPlayerStatus,movePlayer,getDiceValue,onArrived,postEndTurn,isObserver } from '@/api/gameApi.js';
 import { createWebSocket, closeWebSocket,send } from '../../util/socketUtils.js'
 import RoomNo from './RoomNo.vue';
 import { uploadLog } from '../../api/systemApi.js'
@@ -211,10 +211,10 @@ export default {
             }
         });
     },
-    async handleDiceRolled() {
-        const data = await getDiceValue()
-        const diceValue = data.dice;
-        console.log('骰子点数:', diceValue);
+    async handleDiceRolled({dice}={}) {
+        uploadLog({logContent:`handleDiceRolled dice:${dice}`});
+        const diceValue = dice?dice:(await getDiceValue())?.dice;
+        uploadLog({logContent:`骰子点数:${diceValue}`});
         movePlayer({playerIndex:this.currentPlayerIndex,steps:diceValue})
         .then(data => {
             this.closeAllModal();
@@ -227,6 +227,7 @@ export default {
             console.error('移动玩家失败:', error);
         });
         if (this.isYourTurn){//否则就依靠ws消息触发关闭modal
+            this.changingShowModal = true;
             this.showDiceModal = false;
         }
     },

@@ -88,7 +88,7 @@ export default {
             //关掉窗口，触发下一步事件
             send(this.webSocket,{action:'onCloseModal',message:'即将关闭窗口',sessionId:this.sessionId})
             clearTimeout(timeoutId);
-            this.$emit('diceRolled',this.dice);
+            this.$emit('diceRolled',{dice: this.dice});
           }
           ,
           1000
@@ -122,14 +122,34 @@ export default {
         async (data)=>{
           uploadLog({logContent:`从 “/ws/game/dice” 收到WebSocket消息:${JSON.stringify(data)}`})
           if (data.action==='startDice' ){
+            if(this.isRolling){
+              uploadLog({logContent:`收到后台开始掷骰子消息，但是this.isRolling为true，忽略该消息`});
+              return;
+            }
             this.doDice({ignorePermission:true});
           } else if( data.action==='diced' ){
             //掷骰子完成，从后台获取 diceValue 触发下一步事件
             const data = await getDiceValue()
             this.dice = data.dice;
-            //TODO 播放骰子停止的动画
+            //播放骰子停止的动画
+            this.isRolling = false;
           } else if( data.action==='onCloseModal' ){
-            this.$emit('diceRolled',this.dice);
+            uploadLog({logContent:`收到后台关闭窗口消息，（触发diceRolled事件），isRolling：${this.isRolling}`});
+            if(!this.isRolling){
+              uploadLog({logContent:`isRolling为false，直接触发diceRolled事件`});
+              this.$emit('diceRolled',{dice: this.dice});
+            }else{
+              this.isRolling = false;
+              const timeoutId = setTimeout(
+                ()=>{
+                  clearTimeout(timeoutId);
+                  uploadLog({logContent:`休眠1000毫秒后，触发diceRolled事件`});
+                  this.$emit('diceRolled',{dice: this.dice});
+                }
+                ,
+                1000
+              );
+            }
           }
         });
   },
