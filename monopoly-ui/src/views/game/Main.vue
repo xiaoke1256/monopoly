@@ -127,7 +127,6 @@ export default {
     //初始化webSocket
     this.webSocket = createWebSocket('/ws/game/main', async (data)=>{
         if (data.action==='showModal' ){
-            this.changingShowModal = true;
             if(data.modal){
                 uploadLog({logContent:`打开窗口前刷新一下PlayerIndex，打开弹窗:${data.modalName}`})
                 //打开窗口之前要刷新一下 playerIndex。
@@ -136,26 +135,54 @@ export default {
             }
 
             if( data.modalName==='dice'){
-                this.showDiceModal = data.modal
+                if(data.modal != this.showDiceModal){
+                    this.changingShowModal = true;
+                    this.showDiceModal = data.modal
+                }
             }else if( data.modalName==='payRent'){
-                this.showPayRentModal = data.modal
+                if(data.modal != this.showPayRentModal){
+                    this.changingShowModal = true;
+                    this.showPayRentModal = data.modal
+                }
             }else if(data.modalName==='buyProperty'){
-                this.showBuyPropertyModal = data.modal
+                if(data.modal != this.showBuyPropertyModal){
+                    this.changingShowModal = true;
+                    this.showBuyPropertyModal = data.modal
+                }
             }else if(data.modalName==='upgradeProperty'){
-                this.showUpgradePropertyModal = data.modal
+                if(data.modal != this.showUpgradePropertyModal){
+                    this.changingShowModal = true;
+                    this.showUpgradePropertyModal = data.modal
+                }
             }else if(data.modalName==='message'){
-                this.showMessageModal = data.modal
+                if(data.modal != this.showMessageModal){
+                    this.changingShowModal = true;
+                    this.showMessageModal = data.modal
+                }
             }else if(data.modalName==='question'){
-                this.showQuestionModal = data.modal
+                if(data.modal != this.showQuestionModal){
+                    this.changingShowModal = true;
+                    this.showQuestionModal = data.modal
+                }
             }else if(data.modalName==='chance'){
-                this.showChanceModal = data.modal
+                if(data.modal != this.showChanceModal){
+                    this.changingShowModal = true;
+                    this.showChanceModal = data.modal
+                }
             }else if(data.modalName==='securityCompany'){
-                this.showSecurityCompanyModal = data.modal
+                if(data.modal != this.showSecurityCompanyModal){
+                    this.changingShowModal = true;
+                    this.showSecurityCompanyModal = data.modal
+                }
             }else if(data.modalName==='success'){
-                this.showSuccessModal = data.modal
+                if(data.modal != this.showSuccessModal){
+                    this.changingShowModal = true;
+                    this.showSuccessModal = data.modal
+                }
             }else if(data.modalName==='roomNo'){
                 if(data.modal){
-                    if(await isObserver()){
+                    if(!this.showRoomNoModal&&await isObserver()){
+                        this.changingShowModal = true;
                         this.showRoomNoModal = data.modal
                     }
                 }else{
@@ -191,6 +218,7 @@ export default {
                 }
                 const isWaiting = data.isWaiting;
                 if(isWaiting){
+                    uploadLog({logContent:`在 checkStatus() 中调用 onPlayerMoveComplete`});
                     this.onPlayerMoveComplete();
                     return
                 }
@@ -207,6 +235,7 @@ export default {
             } else {
                 //先确保所有弹窗都关闭，
                 this.closeAllModal();
+                uploadLog({logContent:`在 checkStatus() 中调用 onPlayerMoveComplete`});
                 this.onPlayerMoveComplete(currentPlayerPosition);
             }
         });
@@ -221,6 +250,8 @@ export default {
             const newPosition = data.newPosition;
             this.$refs.map.movePlayerToBlock(newPosition, () => {
                 console.log('玩家移动完成，新位置:', newPosition);
+                uploadLog({logContent:`玩家移动完成，新位置:${newPosition}`});
+                uploadLog({logContent:`在 handleDiceRolled() 中调用 onPlayerMoveComplete`});
                 this.onPlayerMoveComplete(newPosition);
             });
         }).catch(error => {
@@ -240,36 +271,44 @@ export default {
             // 处理购买地产逻辑
             console.log('玩家可以购买地产');
             //TODO 打开窗口之前检查一下 isYourTurn
+            uploadLog({logContent:`打开购买地产弹窗`});
             this.showBuyPropertyModal = true;
         }else if ('upgradeProperty'===action) {
             // 处理升级地产逻辑
             console.log('玩家可以升级地产');   
             //TODO 打开窗口之前检查一下 isYourTurn
+            uploadLog({logContent:`打开升级地产弹窗`});
             this.showUpgradePropertyModal = true;
 
         }else if('payRent'===action){
             console.log('玩家需要支付租金');
             //TODO 打开窗口之前检查一下 isYourTurn
+            uploadLog({logContent:`打开支付租金弹窗`});
             this.showPayRentModal = true;
         }else if('passGo'===action){
             console.log('玩家经过起点，获得奖励:', data.reward);
             //TODO 打开窗口之前检查一下 isYourTurn
+            uploadLog({logContent:`打开经过起点弹窗`});
             this.showMessageModal = true;
         }else if('getSecurityCompany'===action){
             console.log('进入镖局:', data);
             //TODO 打开窗口之前检查一下 isYourTurn
+            uploadLog({logContent:`打开镖局弹窗`});
             this.showSecurityCompanyModal = true;
         }else if('showMessage'===action){
             console.log('显示消息:', data);
             //TODO 打开窗口之前检查一下 isYourTurn
+            uploadLog({logContent:`打开消息弹窗`});
             this.showMessageModal = true;
         }else if('question'===action){
             console.log('玩家抽取问答卡:', data);
             //TODO 打开窗口之前检查一下 isYourTurn
+            uploadLog({logContent:`打开问答卡弹窗`});
             this.showQuestionModal = true;
         }else if('getChance'===action){
             console.log('玩家抽取机会卡:', data);
             //TODO 打开窗口之前检查一下 isYourTurn
+            uploadLog({logContent:`打开机会卡弹窗`});
             this.showChanceModal = true;
         }else if('nothing'===action){
             console.log('玩家无需操作，直接结束回合');
@@ -278,7 +317,7 @@ export default {
 
     },
     closeAllModal(){
-        console.log("关闭所有弹窗")
+        uploadLog({logContent:`关闭所有弹窗`});
         this.showDiceModal = false;
         this.showBuyPropertyModal = false;
         this.showUpgradePropertyModal = false;
@@ -289,6 +328,7 @@ export default {
         this.showChanceModal = false;
     },
     afterPayForProperty({currentPlayerIndex,currentPlayerUserId,forUpgrade,isWaiting}){
+        uploadLog({logContent:`购买地产或升级地产成功,forUpgrade:${forUpgrade},isWaiting:${isWaiting}`})
         this.$refs.map.fetchMapData();
         this.currentPlayerIndex = currentPlayerIndex; // 更新当前玩家索引
         this.currentPlayerUserId = currentPlayerUserId; // 更新当前玩家的用户ID
@@ -300,13 +340,14 @@ export default {
         }
         //TODO 先休眠一下，再显示要切换玩家了。
         if(isWaiting){
+            uploadLog({logContent:`在 afterPayForProperty() 中调用 onPlayerMoveComplete`});
             this.onPlayerMoveComplete();
             return;
         }
         this.showDiceModal = true; // 显示掷骰子弹窗，开始下一回合
     },
     afterCancelForProperty({action, message, currentPlayerIndex,forUpgrade,isWaiting,currentPlayerUserId}) {
-        console.log('已取消购买地产:', {action, message, currentPlayerIndex,isWaiting,currentPlayerUserId});
+        uploadLog({logContent:`取消购买地产,action:${action},message:${message},currentPlayerIndex:${currentPlayerIndex},forUpgrade:${forUpgrade},isWaiting:${isWaiting},currentPlayerUserId:${currentPlayerUserId}`});
         this.$refs.map.fetchMapData();
         if(action==='endTurn'){
             console.log('已取消购买地产 - endTurn:', {action, message, currentPlayerIndex});
@@ -315,12 +356,15 @@ export default {
             this.$refs.map.cameraTo(this.currentPlayerIndex);
             
             if(forUpgrade){
+                uploadLog({logContent:`在 afterCancelForProperty() 函数中，关闭升级地产弹窗`});
                 this.showUpgradePropertyModal = false;
             }else{
+                uploadLog({logContent:`在 afterCancelForProperty() 函数中，关闭购买地产弹窗`});
                 this.showBuyPropertyModal = false;
             }
         }
         if(isWaiting){
+            uploadLog({logContent:`在 afterCancelForProperty() 中调用 onPlayerMoveComplete`});
             this.onPlayerMoveComplete();
             return;
         }
@@ -336,6 +380,7 @@ export default {
         }
         this.showPayRentModal = false;
         if(isWaiting){
+            uploadLog({logContent:`在 afterPayRent() 中调用 onPlayerMoveComplete`});
             this.onPlayerMoveComplete();
             return;
         }
@@ -355,6 +400,7 @@ export default {
             this.currentPlayerUserId = currentPlayerUserId;
             this.$refs.map.cameraTo(this.currentPlayerIndex);
             if(isWaiting){
+                uploadLog({logContent:`在 closeMessageModal() 中调用 onPlayerMoveComplete`});
                 this.showMessageModal = false;
                 this.onPlayerMoveComplete();
                 return;
@@ -400,6 +446,7 @@ export default {
                 return;
             }
             if(data.isWaiting){
+                uploadLog({logContent:`在 endTurn() 中调用 onPlayerMoveComplete`});
                 this.onPlayerMoveComplete();
                 return;
             }
@@ -461,10 +508,12 @@ export default {
         }
     },
     showBuyPropertyModal(newValue){
+        uploadLog({logContent:`打开或关闭购买地产弹窗:${newValue},，changingShowModal:${this.changingShowModal}`})
         if(this.changingShowModal){
             this.changingShowModal = false;
             return;
         }
+        uploadLog({logContent:`打开或关闭购买地产弹窗:${newValue}`})
         console.log("newValue:",newValue)
         //发送websocket给其他玩家。
         this.sendWsOnModalChange('buyProperty',newValue)
@@ -474,10 +523,12 @@ export default {
         }
     },
     showUpgradePropertyModal(newValue){
+        uploadLog({logContent:`打开或关闭升级地产弹窗:${newValue}，changingShowModal:${this.changingShowModal}`})
         if(this.changingShowModal){
             this.changingShowModal = false;
             return;
         }
+        uploadLog({logContent:`打开或关闭升级地产弹窗:${newValue}`})
         console.log("newValue:",newValue)
         //发送websocket给其他玩家。
         this.sendWsOnModalChange('upgradeProperty',newValue)
