@@ -333,6 +333,7 @@ export default {
         this.currentPlayerIndex = currentPlayerIndex; // 更新当前玩家索引
         this.currentPlayerUserId = currentPlayerUserId; // 更新当前玩家的用户ID
         this.$refs.map.cameraTo(this.currentPlayerIndex);
+        this.changingShowModal = true;
         if(forUpgrade){
             this.showUpgradePropertyModal = false;
         }else{

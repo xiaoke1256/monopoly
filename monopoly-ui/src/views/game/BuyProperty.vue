@@ -31,6 +31,8 @@ import { Button } from 'view-ui-plus';
 import CashBoxModal from './CashBoxModal.vue';
 import { payForProperty , payForUpgradeProperty , cancelForProperty , cancelUpgradeProperty , hasRolePermission , getPayForPropertyEvent , getPayForUpgradePropertyEvent } from '../../api/gameApi.js'
 import { createWebSocket, closeWebSocket,send } from '../../util/socketUtils.js'
+import { uploadLog } from '../../api/systemApi.js'
+
 export default {
     name: 'BuyPropertyComponent',
     emits: ['confirm', 'cancel'],
@@ -56,16 +58,18 @@ export default {
     },
     async mounted(){
         this.webSocket = createWebSocket('/ws/game/payForProperty',
-            (data)=>{
-                const message = data.message || '支付成功';
-                const title = data.title || 'success';
+            (data)=>{     
+                uploadLog({logContent:`在 BuyProperty.vue - 收到 WebSocket 消息: ${JSON.stringify(data)}`});
                 if (data.action==='showMsg' ){
+                    const message = data.message || '支付成功';
+                    const title = data.title || 'success';
                     this.$Modal.success({
                         title: title,
                         content: message,
                     });
                 }else if(data.action==='closeMsg'){
                     this.$Modal.remove();
+                    this.$emit('confirm',{forUpgrade:this.forUpgrade,...data});
                 }
             }
         );
@@ -116,18 +120,22 @@ export default {
                 console.log('支付租金成功，准备回调父组件:', { yourSelectedMoney, otherSelectedMoney });
                 const title = `${this.forUpgrade?'升级':'购买'}成功`;
                 const message = `您已成功${this.forUpgrade?'升级':'购买'}该地产！`;
+                const sessionId = localStorage.getItem('sessionId');
                 this.$Modal.success({
                     title: title,
                     content: message,
                     onOk: () => {
+                        uploadLog({logContent:`BuyProperty.vue - 支付成功，点击确认后发送websocket消息: ${JSON.stringify(result)}`});
+                        const tmpResult = {...result};
+                        delete tmpResult.action;
                         send(this.webSocket,{
                             sessionId,
-                            action:'closeMsg'
+                            action:'closeMsg',
+                            ...tmpResult
                         });
                         this.$emit('confirm',{...result,forUpgrade:this.forUpgrade});
                     }
                 });
-                const sessionId = localStorage.getItem('sessionId');
                 send(this.webSocket,{
                     sessionId,
                     action:'showMsg',
