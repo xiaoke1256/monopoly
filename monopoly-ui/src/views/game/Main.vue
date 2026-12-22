@@ -415,6 +415,9 @@ export default {
         this.checkStatus();
     },
     closeQuestionModal(){
+        if(this.showQuestionModal){
+            this.changingShowModal = true;
+        }
         this.showQuestionModal = false;
         this.checkStatus();
     },

@@ -17,6 +17,7 @@ import { Button } from 'view-ui-plus';
 import CashBoxModal from './CashBoxModal.vue';
 import { getPlayerQuestion,answerQuestion,hasRolePermission } from '@/api/gameApi.js';
 import { createWebSocket, closeWebSocket,send } from '../../util/socketUtils.js'
+import { uploadLog } from '../../api/systemApi.js'
 
 export default {
   name: 'QuestionComponent',
@@ -44,6 +45,7 @@ export default {
     async mounted(){
         this.webSocket = createWebSocket('/ws/game/question',
             (data)=>{
+                uploadLog({logContent:`Question.vue - 收到websocket消息: ${JSON.stringify(data)}`});
                 const {message,level} = data;
                 if (data.action==='showMsg' ){
                     if(level==='success'){
@@ -61,6 +63,7 @@ export default {
                     }
                 }else if(data.action==='closeMsg'){
                     this.$Modal.remove();
+                    this.$emit('close');
                 }else if(data.action==='selected'){
                     this.selectedOption = data.selectedOption;
                 }
