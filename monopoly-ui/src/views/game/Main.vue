@@ -2,8 +2,10 @@
     <div id="main" class="main">
         <Map ref="map" @game-loaded="onGameLoaded"/>
     </div>
-    <Button v-if="!showDiceModal && isYourTurn" style="z-index:1000;position:absolute;bottom:0;right:0" type="primary" @click="showDiceModal=true" size="large">Continue</Button>
-    <Button v-if="!showDiceModal && isYourTurn" style="z-index:1000;position:absolute;top:0;right:0" type="primary" @click="showRoomNoModal=true" size="large">房间号</Button>
+    <Button v-if="!showDiceModal && isYourTurn" style="z-index:1000;position:absolute;bottom:0;right:0" type="primary" @click="showDiceModal=true" ghost size="large">Continue</Button>
+    <Button style="z-index:1000;position:absolute;top:5px;right:10px; opacity: 0.5; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;" @click="showRoomNoModal=true" shape="circle" type="default">
+        <img src="@/assets/icons/qr_code.svg" style="width: 20px; height: 20px; opacity: 0.5;margin-top: 6px;" />
+    </Button>
     <GModal
         :show="showRoomNoModal"
         :maskClosable="true"

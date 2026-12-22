@@ -11,6 +11,11 @@
             <div style="display:flex;align-items:center;gap:12px;">
                 <PlayerAvatar v-if="isVisible" :playerIndex="playerIndex" />
                 <span style="font-size:20px;font-weight:600;color:#2d8cf0;">{{ title }}</span>
+                <div v-if="!closable && !maskClosable" style="flex:1;align-items: center; justify-content: end;display: flex;">
+                    <Button style="z-index:1000;position:absolute; opacity: 0.5; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;" @click="showRoomNoModal" shape="circle" type="default">
+                        <img src="@/assets/icons/qr_code.svg" style="width: 20px; height: 20px; opacity: 0.5;margin-top: 6px;" />
+                    </Button>
+                </div>
                 <!-- <span>{{ closable }}-{{ maskClosable }}</span> -->
             </div>
         </template>
@@ -52,6 +57,13 @@ export default {
         return {
             isVisible: this.show
         };
+    },
+    methods: {
+        showRoomNoModal() {
+            if(typeof this.$parent.showRoomNoModal !== 'undefined'){
+                this.$parent.showRoomNoModal = true;
+            }
+        }
     },
     mounted() {
         this.isVisible = this.show;

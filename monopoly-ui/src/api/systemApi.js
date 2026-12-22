@@ -12,6 +12,5 @@ export const uploadLog = async ({logContent, error, level='info'})=>{
         return await axios.post('/system/log', { logContent:msg, level });
     } catch (error) {
         console.error('Error uploading log:', error);
-        throw error;
     }
 } 
