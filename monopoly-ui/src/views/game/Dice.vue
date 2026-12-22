@@ -1,6 +1,6 @@
 <template>
     <div class="diceContainner">
-        <div class="dice" disabled="true" @click="doDice" >
+        <div id="diceDiv" ref="diceDiv" class="dice" disabled="true" @click="doDice" >
           <img v-if="dice===1" style="width:100%;height: 100%;" src="@/assets/dice/one.svg"/>
           <img v-if="dice===2" style="width:100%;height: 100%;" src="@/assets/dice/two.svg"/>
           <img v-if="dice===3" style="width:100%;height: 100%;" src="@/assets/dice/three.svg"/>
@@ -12,6 +12,7 @@
     </div>
 </template>
 <script>
+import { animate } from 'animejs';
 import { dice,hasRolePermission,getPlayer,getDiceValue } from '@/api/gameApi.js';
 import { createWebSocket, closeWebSocket,send } from '../../util/socketUtils.js'
 import { uploadLog } from '../../api/systemApi.js'
@@ -82,17 +83,25 @@ export default {
           uploadLog({logContent:`掷骰子失败`,error,level:'error'});
           return;//可能是因为状态问题引起，所以可忽略
         }
-        const timeoutId = setTimeout(
-          ()=>{
+        animate(this.$refs.diceDiv, {
+          scale: [1, 1.5, 1],
+          duration: 1000,
+          ease: 'inOutQuad',
+          onBegin: (/*animation*/) => {
+            console.log('动画开始');
+          },
+          onUpdate: (/*animation*/) => {
+            // 动画每一帧执行
+          },
+          onComplete: (/*animation*/) => {
+            console.log('动画结束');
+            uploadLog({logContent:`播放动画1000毫秒后，触发diceRolled事件`});
             this.isRolling = false;
             //关掉窗口，触发下一步事件
             send(this.webSocket,{action:'onCloseModal',message:'即将关闭窗口',sessionId:this.sessionId})
-            clearTimeout(timeoutId);
             this.$emit('diceRolled',{dice: this.dice});
           }
-          ,
-          1000
-        );
+        });
         return;
       }
       this.$nextTick(()=>{
@@ -135,21 +144,23 @@ export default {
             this.isRolling = false;
           } else if( data.action==='onCloseModal' ){
             uploadLog({logContent:`收到后台关闭窗口消息，（触发diceRolled事件），isRolling：${this.isRolling}`});
-            if(!this.isRolling){
-              uploadLog({logContent:`isRolling为false，直接触发diceRolled事件`});
-              this.$emit('diceRolled',{dice: this.dice});
-            }else{
-              this.isRolling = false;
-              const timeoutId = setTimeout(
-                ()=>{
-                  clearTimeout(timeoutId);
-                  uploadLog({logContent:`休眠1000毫秒后，触发diceRolled事件`});
-                  this.$emit('diceRolled',{dice: this.dice});
-                }
-                ,
-                1000
-              );
-            }
+            this.isRolling = false;
+            animate(this.$refs.diceDiv, {
+              scale: [1, 1.5, 1],
+              duration: 1000,
+              ease: 'inOutQuad',
+              onBegin: (/*animation*/) => {
+                console.log('动画开始');
+              },
+              onUpdate: (/*animation*/) => {
+                // 动画每一帧执行
+              },
+              onComplete: (/*animation*/) => {
+                console.log('动画结束');
+                uploadLog({logContent:`播放动画1000毫秒后，触发diceRolled事件`});
+                this.$emit('diceRolled',{dice: this.dice});
+              }
+            });
           }
         });
   },
