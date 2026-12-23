@@ -7,7 +7,13 @@ export const uploadLog = async ({logContent, error, level='info'})=>{
             msg += ':\n';
         }
         if(error) {
-            msg += `${error instanceof Error ? error.stack : `${error}`}`;
+            if(error instanceof Error) {
+                msg += `${error.stack}`;
+            } else if(typeof error === 'object') {
+                msg += `${JSON.stringify(error)}`;
+            } else {
+                msg += `${error}`;
+            }
         }
         return await axios.post('/system/log', { logContent:msg, level });
     } catch (error) {

@@ -41,6 +41,27 @@ export function redirectToError(options = {}) {
   });
 }
 
+export function redirectForHttpError({error, httpStatus, logLevel='error'}) {
+  const messages = {
+    500: '服务器内部错误，请稍后重试',
+    502: '网关错误，后端服务可能未启动',
+    503: '服务暂时不可用',
+    504: '网关超时',
+    401: '登录已过期，请重新登录',
+    403: '抱歉，您没有权限访问此资源',
+    404: '请求的资源或接口不存在',
+  };
+  uploadLog({ error, level: logLevel });
+  redirectToError({
+    httpStatus: httpStatus || 500,
+    title: httpStatus ? `服务器错误 (${httpStatus})` : '网络错误',
+    message: messages[httpStatus] || error.message || '请求失败',
+    detail: error.config
+      ? `${error.config.method?.toUpperCase()} ${error.config.url}`
+      : '',
+  });
+}
+
 /**
  * 判断错误是否已经被处理过，避免重复跳转
  */

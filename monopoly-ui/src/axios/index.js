@@ -60,21 +60,8 @@ axiosInst.interceptors.response.use(
     // --- 5xx / 网络异常: HTTP 协议层严重错误 → 跳转统一异常页 ---
     if (isCriticalHttpError(error)) {
       console.error('[Axios Critical HTTP Error]', error);
-      import('../main').then(({ redirectToError }) => {
-        const messages = {
-          500: '服务器内部错误，请稍后重试',
-          502: '网关错误，后端服务可能未启动',
-          503: '服务暂时不可用',
-          504: '网关超时',
-        };
-        redirectToError({
-          httpStatus: status || 500,
-          title: status ? `服务器错误 (${status})` : '网络错误',
-          message: messages[status] || error.message || '请求失败，请检查网络连接',
-          detail: error.config
-            ? `${error.config.method?.toUpperCase()} ${error.config.url}`
-            : '',
-        });
+      import('../main').then(({ redirectForHttpError }) => {
+        redirectForHttpError({ error, httpStatus: status, logLevel: 'fatal' });
       });
       return Promise.reject(error);
     }
@@ -91,24 +78,16 @@ axiosInst.interceptors.response.use(
 
     // --- 403: HTTP 禁止访问 → 跳转错误页 (传 httpStatus) ---
     if (status === 403) {
-      import('../main').then(({ redirectToError }) => {
-        redirectToError({
-          httpStatus: 403,
-          title: '访问被禁止',
-          message: '抱歉，您没有权限访问此资源',
-        });
+      import('../main').then(({ redirectForHttpError }) => {
+        redirectForHttpError({ error, httpStatus: status, logLevel: 'error' });
       });
       return Promise.reject({ httpStatus:status, message: '访问被禁止' });
     }
 
     // --- 404: HTTP 资源不存在 → 跳转错误页 (传 httpStatus) ---
     if (status === 404) {
-      import('../main').then(({ redirectToError }) => {
-        redirectToError({
-          httpStatus: 404,
-          title: '接口不存在',
-          message: '请求的资源或接口不存在',
-        });
+      import('../main').then(({ redirectForHttpError }) => {
+        redirectForHttpError({ error, httpStatus: status, logLevel: 'error' });
       });
       return Promise.reject({ httpStatus:status, message: '资源不存在' });
     }
