@@ -37,6 +37,10 @@ const movePlayer = async (req, res ) => {
             throw new Error('Player not found');
         }  
 
+        if (player.waitingRound > 0) {
+            throw new Error(`Player at index ${playerIndex} is waiting for ${player.waitingRound} more rounds`);
+        }
+
         console.log("game.playerStatus:",game.playerStatus,"player.userId:",player.userId,"userId:",userId);
         if('after-dice' === game.playerStatus && String(player.userId) === String(userId) ) {
             player.hasPassedGo = player.position + steps >= game.cells.length;
@@ -157,6 +161,15 @@ const dice = async (req, res)=>{
         if(game.playerStatus !== 'before-dice'){
             console.error('GAME_STATE_ERROR', '游戏状态错误', 400)
             return fail(res, 'GAME_STATE_ERROR', '游戏状态错误', 400);
+        }
+        const currentPlayer = game.players[game.currentPlayerIndex];
+        if(String(currentPlayer.userId) !== String(session.userId)){
+            console.error('PERMISSION_DENIED', '没有权限掷骰子', 400)
+            return fail(res, 'PERMISSION_DENIED', '没有权限掷骰子', 400);
+        }
+        if (currentPlayer.waitingRound > 0) {
+            console.error('PLAYER_WAITING', `玩家需要等待 ${currentPlayer.waitingRound} 轮`, 400)
+            return fail(res, 'PLAYER_WAITING', `玩家需要等待 ${currentPlayer.waitingRound} 轮`, 400);
         }
         game.currentDice = diceResult;
         game.playerStatus = 'after-dice';
@@ -983,7 +996,7 @@ const getPlayerStatus = async (req, res) => {
     const currentPlayerUserId = currentPlayer.userId;
     const isWaiting = currentPlayer.waitingRound>0;
     const isGameOver = game.players.filter((player)=>!player.isBankrupt).length<=1;
-    return success(res, { playerStatus: game.playerStatus, currentPlayerPosition: currentPlayer.position, currentPlayerUserId, isWaiting, isGameOver });
+    return success(res, { playerStatus: game.playerStatus, currentPlayerPosition: currentPlayer.position, currentPlayerIndex, currentPlayerUserId, isWaiting, isGameOver });
 };
 
 const getCurrentMessage = async (req, res) => {

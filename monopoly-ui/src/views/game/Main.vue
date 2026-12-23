@@ -211,6 +211,7 @@ export default {
             console.log("data:",data)
             const playerStatus = data.playerStatus;
             const currentPlayerPosition = data.currentPlayerPosition;
+            const currentPlayerIndex = data.currentPlayerIndex;
             const currentPlayerUserId = data.currentPlayerUserId;
             if(playerStatus==='before-dice') {
                 const isGameOver = data.isGameOver
@@ -226,6 +227,7 @@ export default {
                 }
                 console.log('before-dice,变更当前玩家',currentPlayerUserId);
                 this.currentPlayerUserId = currentPlayerUserId;
+                this.currentPlayerIndex = currentPlayerIndex;
                 console.log('当前玩家变更后',this.currentPlayerUserId);
                 this.showDiceModal=true;
                 console.log('玩家需要掷骰子',this.showDiceModal);
