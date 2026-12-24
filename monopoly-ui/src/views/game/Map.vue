@@ -177,9 +177,10 @@ export default {
             const container = document.getElementById('main');
             if(container){
                 const scrollLeft = playerDiv.offsetLeft+playerDiv.offsetWidth/2-container.clientWidth/2;
-                console.log("调整后滚动条位置:", scrollLeft);
+                const scrollTop = playerDiv.offsetTop+playerDiv.offsetHeight/2-container.clientHeight/2;
+                console.log("调整前滚动条位置:", container.scrollLeft, container.scrollTop);
                 container.scrollTo({
-                    top: 0,
+                    top: scrollTop,
                     left: scrollLeft,
                     behavior: 'smooth'
                 });
@@ -211,7 +212,7 @@ export default {
                 if(blockId==0){
                     let road = document.getElementsByTagName('body')[0].getElementsByClassName('corner-top-left')[0];
                     const rect = road.getBoundingClientRect();
-                    top = rect.top + window.scrollY; // 绝对顶部位置
+                    top = rect.top + window.scrollY-mapContainerRect.top; // 绝对顶部位置
                     left = rect.left /*+ window.scrollX*/-mapContainerRect.left; // 绝对左侧位置
                     const width = road.offsetWidth; // 强制浏览器计算布局，确保获取到正确的尺寸
                     const height = road.offsetHeight;
@@ -225,7 +226,7 @@ export default {
                 }else if(blockId==10){
                     let road = document.getElementsByTagName('body')[0].getElementsByClassName('corner-top-right')[0];
                     const rect = road.getBoundingClientRect();
-                    top = rect.top + window.scrollY; // 绝对顶部位置
+                    top = rect.top + window.scrollY-mapContainerRect.top; // 绝对顶部位置
                     left = rect.left /*+ window.scrollX*/-mapContainerRect.left; // 绝对左侧位置
                     const width = road.offsetWidth; // 强制浏览器计算布局，确保获取到正确的尺寸
                     const height = road.offsetHeight;
@@ -238,7 +239,7 @@ export default {
                 }else if(blockId==20){
                     let road = document.getElementsByTagName('body')[0].getElementsByClassName('corner-bottom-right')[0];
                     const rect = road.getBoundingClientRect();
-                    top = rect.top + window.scrollY; // 绝对顶部位置
+                    top = rect.top + window.scrollY-mapContainerRect.top; // 绝对顶部位置
                     left = rect.left /*+ window.scrollX*/-mapContainerRect.left; // 绝对左侧位置
                     const width = road.offsetWidth; // 强制浏览器计算布局，确保获取到正确的尺寸
                     const height = road.offsetHeight;
@@ -251,7 +252,7 @@ export default {
                 }else if(blockId==30){
                     let road = document.getElementsByTagName('body')[0].getElementsByClassName('corner-bottom-left')[0];
                     const rect = road.getBoundingClientRect();
-                    top = rect.top + window.scrollY; // 绝对顶部位置
+                    top = rect.top + window.scrollY-mapContainerRect.top; // 绝对顶部位置
                     left = rect.left /*+ window.scrollX*/-mapContainerRect.left; // 绝对左侧位置
                     const width = road.offsetWidth; // 强制浏览器计算布局，确保获取到正确的尺寸
                     const height = road.offsetHeight;
@@ -268,7 +269,7 @@ export default {
             
             if (playerDiv&&road) {
                 const rect = road.getBoundingClientRect();
-                const top = rect.top + window.scrollY; // 绝对顶部位置
+                const top = rect.top + window.scrollY-mapContainerRect.top; // 绝对顶部位置
                 const left = rect.left /*+ window.scrollX*/-mapContainerRect.left; // 绝对左侧位置
                 const width = road.offsetWidth; 
                 const height = road.offsetHeight;
