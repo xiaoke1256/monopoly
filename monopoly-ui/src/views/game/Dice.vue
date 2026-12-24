@@ -83,6 +83,7 @@ export default {
           uploadLog({logContent:`掷骰子失败`,error,level:'error'});
           return;//可能是因为状态问题引起，所以可忽略
         }
+        send(this.webSocket,{action:'onCloseModal',message:'即将关闭窗口',sessionId:this.sessionId})
         animate(this.$refs.diceDiv, {
           scale: [1, 1.5, 1],
           duration: 1000,
@@ -98,7 +99,6 @@ export default {
             uploadLog({logContent:`播放动画1000毫秒后，触发diceRolled事件`});
             this.isRolling = false;
             //关掉窗口，触发下一步事件
-            send(this.webSocket,{action:'onCloseModal',message:'即将关闭窗口',sessionId:this.sessionId})
             this.$emit('diceRolled',{dice: this.dice});
           }
         });
