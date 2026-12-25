@@ -6,6 +6,9 @@ import Map from '../models/Map.js';
 import { sendToInviter,sendToInvitee } from "../ws/gameManageWs.js";
 import {SESSION_TTL_MS} from '../config/securityConfig.js';
 import { success, fail } from '../utils/response.js';
+import { getLogger } from '../config/logger.js';
+
+const logger = getLogger('controller.gameManage');
 
 async function getGamesByUserId(userId) {
   const games = Game.find({$or:[{players:{$elemMatch:{userId}}},{observers:{$elemMatch:{$eq:userId}}}]},{ name: 1, _id: 1,roomNo:1,createdAt:1,updatedAt:1 }).sort({ updatedAt: -1 });
@@ -29,7 +32,7 @@ export const getValidGames = async (req, res) => {
 
     return success(res, { games });
   } catch (error) {
-    console.error('getValidGames error:', error);
+    logger.error('getValidGames error:', error);
     return fail(res, 'INTERNAL_ERROR', '服务器内部错误', 500);
   }
 }
@@ -38,7 +41,7 @@ export const startExistGame = async (req, res) => {
     const user = getCurrentUser(req)
 
     const { sessionId, id:userId} = user;
-    console.log("sessionId, userId:",sessionId, userId);
+    logger.debug("sessionId, userId:",sessionId, userId);
     const session = await Session.findOne({ sessionId, userId });
     if (!session) {
       return fail(res, 'SESSION_EXPIRED', '会话已失效，请重新登录', 401);
@@ -60,7 +63,7 @@ export const generateRoomNo = async (req, res)=>{
   const { sessionId, id:userId} = user;
   const roomNo = randomRoomNo();
   const tempRoomNo = await TempRoomNo.create({roomNo,createByUserId:userId,createBySessionId:sessionId});
-  console.log("tempRoomNo:",tempRoomNo);
+  logger.debug("tempRoomNo:",tempRoomNo);
   return success(res, { roomNo, message: '生成了新的房间号。' });
 }
 
@@ -86,7 +89,7 @@ export const createGame = async (req, res) => {
   }
 
   const roomNo = roomNoTemp?roomNoTemp:randomRoomNo()
-  console.log("roomNo:",roomNo)
+  logger.debug("roomNo:",roomNo)
 
   const players = playersTemp.map((player)=>{
     const {roleId,userId:playerUserId} = player;
@@ -115,7 +118,7 @@ export const createGame = async (req, res) => {
     if(playerUserId == userId){
       return;
     }
-    console.log("playerUserId:",playerUserId,"sessionId:",sessionId);
+    logger.debug("playerUserId:",playerUserId,"sessionId:",sessionId);
     const session = await Session.findOne({ sessionId, userId:playerUserId });
     session.gameId = game._id;
     await session.save();
@@ -127,7 +130,7 @@ export const createGame = async (req, res) => {
       sessionId: sessionId
     }),
     (response)=>{
-      console.log('游戏创建成功,data:',response.data);
+      logger.info('游戏创建成功,data:',response.data);
     }
   );
 
@@ -138,7 +141,7 @@ export const getGameInfoByTempRoomNo = async (req, res) => {
   const user = getCurrentUser(req)
   const {roomNo} =  req.query;
   const sessionId = user.sessionId;
-  console.log("roomNo:",roomNo,"sessionId:",sessionId);
+  logger.debug("roomNo:",roomNo,"sessionId:",sessionId);
   //检查该roomNo是否存在
   const tempRoomNo = await TempRoomNo.findOne({roomNo});
   if(!tempRoomNo){
@@ -163,7 +166,7 @@ export const postPayerToInviter = async (req, res) => {
   const sessionId = user.sessionId;
   const userId = user.id
   const nickname = user.nickname
-  console.log("roomNo:",roomNo,"sessionId:",sessionId);
+  logger.debug("roomNo:",roomNo,"sessionId:",sessionId);
   //检查该roomNo是否存在
   const tempRoomNo = await TempRoomNo.findOne({roomNo});
   if(!tempRoomNo){

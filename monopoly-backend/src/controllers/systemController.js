@@ -1,6 +1,9 @@
 import { getCurrentUser } from "../utils/security.js";
 import Log from '../models/Logs.js';
 import { success, fail } from '../utils/response.js';
+import { getLogger } from '../config/logger.js';
+
+const logger = getLogger('controller.system');
 
 export const saveLog = async (req, res)=>{
     try {
@@ -10,7 +13,7 @@ export const saveLog = async (req, res)=>{
         const log = await Log.create({sessionId,userId,logContent,level,logTime});
         return success(res, { logId: log._id });
     } catch (error) {
-        console.error('Error saving log:', error);
+        logger.error('Error saving log:', error);
         return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };
@@ -20,7 +23,7 @@ const getUserInfo = (req) => {
         const user = getCurrentUser(req);
         return user;
     } catch (error) {
-        console.error('Error getting user info:', error);
+        logger.error('Error getting user info:', error);
         return null;
     }
 }

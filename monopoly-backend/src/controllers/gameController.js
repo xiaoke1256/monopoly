@@ -6,6 +6,9 @@ import { sleep } from "../utils/concurrency.js";
 import { sendDiceWsMsg } from "../ws/gameWs.js";
 import {SESSION_TTL_MS} from '../config/securityConfig.js';
 import { success, fail } from '../utils/response.js';
+import { getLogger } from '../config/logger.js';
+
+const logger = getLogger('controller.game');
 
 const getCurrentMap = async (req, res) => {
     try {
@@ -15,7 +18,7 @@ const getCurrentMap = async (req, res) => {
         }
         return success(res, { cells: game.cells });
     } catch (error) {
-        console.error('Error fetching current map:', error);
+        logger.error('Error fetching current map:', error);
         return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };
@@ -29,7 +32,7 @@ const movePlayer = async (req, res ) => {
         if(playerIndex<0 || playerIndex>=4){
             throw new Error('Invalid player index');
         }
-        console.log(`Moving player at index ${playerIndex}`);
+        logger.debug(`Moving player at index ${playerIndex}`);
         const game = await queryCurrentGame(req);
         const steps = game.currentDice;
         const player = game.players[playerIndex];
@@ -41,7 +44,7 @@ const movePlayer = async (req, res ) => {
             throw new Error(`Player at index ${playerIndex} is waiting for ${player.waitingRound} more rounds`);
         }
 
-        console.log("game.playerStatus:",game.playerStatus,"player.userId:",player.userId,"userId:",userId);
+        logger.debug("game.playerStatus:",game.playerStatus,"player.userId:",player.userId,"userId:",userId);
         if('after-dice' === game.playerStatus && String(player.userId) === String(userId) ) {
             player.hasPassedGo = player.position + steps >= game.cells.length;
             player.position = (player.position + steps) % game.cells.length;
@@ -66,7 +69,7 @@ const movePlayer = async (req, res ) => {
         }
         return success(res, { newPosition: player.position });
     } catch (error) {
-        console.error('Error moving player:', error);
+        logger.error('Error moving player:', error);
         return fail(res, 'MOVE_ERROR', error.message, 500);
     }
 }
@@ -94,7 +97,7 @@ const getCurrentGame = async (req, res) => {
         const game = await queryCurrentGame(req);
         return success(res, { game });
     } catch (error) {
-        console.error('Error fetching current game:', error);
+        logger.error('Error fetching current game:', error);
         return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };
@@ -104,7 +107,7 @@ const getCurrentRoomNo = async (req, res) => {
         const game = await queryCurrentGame(req);
         return success(res, { roomNo: game.roomNo });
     } catch (error) {
-        console.error('Error fetching current room number:', error);
+        logger.error('Error fetching current room number:', error);
         return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };
@@ -118,7 +121,7 @@ const hasRoleOperPermission = async (req, res) => {
     const currentPlayerIndex = game.currentPlayerIndex;
     const currentPlayer = game.players[currentPlayerIndex];
     const userId = userInfo.id;
-    console.log("userId:",String(userId),"currentPlayer.userId:",String(currentPlayer.userId));
+    logger.debug("userId:",String(userId),"currentPlayer.userId:",String(currentPlayer.userId));
     return success(res, { hasPermission: (String(currentPlayer.userId) === String(userId)) });
 }
 
@@ -159,16 +162,16 @@ const dice = async (req, res)=>{
     if(game){
         //检查是否有权限
         if(game.playerStatus !== 'before-dice'){
-            console.error('GAME_STATE_ERROR', '游戏状态错误', 400)
+            logger.error('GAME_STATE_ERROR', '游戏状态错误', 400)
             return fail(res, 'GAME_STATE_ERROR', '游戏状态错误', 400);
         }
         const currentPlayer = game.players[game.currentPlayerIndex];
         if(String(currentPlayer.userId) !== String(session.userId)){
-            console.error('PERMISSION_DENIED', '没有权限掷骰子', 400)
+            logger.error('PERMISSION_DENIED', '没有权限掷骰子', 400)
             return fail(res, 'PERMISSION_DENIED', '没有权限掷骰子', 400);
         }
         if (currentPlayer.waitingRound > 0) {
-            console.error('PLAYER_WAITING', `玩家需要等待 ${currentPlayer.waitingRound} 轮`, 400)
+            logger.error('PLAYER_WAITING', `玩家需要等待 ${currentPlayer.waitingRound} 轮`, 400)
             return fail(res, 'PLAYER_WAITING', `玩家需要等待 ${currentPlayer.waitingRound} 轮`, 400);
         }
         game.currentDice = diceResult;
@@ -185,9 +188,9 @@ const dice = async (req, res)=>{
 const generateEvents = async (game)=>{
     const currentPlayerIndex = game.currentPlayerIndex;
     const currentPlayer = game.players[currentPlayerIndex];
-    console.log("(currentPlayer.position) :",currentPlayer.position);
+    logger.debug("(currentPlayer.position) :",currentPlayer.position);
     const cell = game.cells[currentPlayer.position];
-    console.log("cell:",cell);
+    logger.debug("cell:",cell);
     const saveEvent = async (game,event)=>{
         if(!game.events){
             game.events = [];
@@ -206,25 +209,25 @@ const generateEvents = async (game)=>{
     }
     if(cell.type === 'property' && cell.owner === null){
         //询问是否需要购买地产
-        console.log(`Player at index ${currentPlayerIndex} arrived at an unowned property.`);
+        logger.debug(`Player at index ${currentPlayerIndex} arrived at an unowned property.`);
         const event = {actionType: 'buyProperty', cellPosition:cell.position,payAmount:cell.price};
         await saveEvent(game,event)
     }else if(cell.type === 'property' && cell.owner !== null && String(cell.owner) !== String(currentPlayer.id)){
         //支付租金
         const owner = game.players.map((p,index) =>  ({ ...(p.toObject({ getters: true })), index }) ).find(p => String(p.id) === String(cell.owner));
         const rentAmount = cell.rent * Math.pow(2,(cell.level-1));
-        console.log('cell.owner:',cell.owner,' currentPlayer._id:',currentPlayer._id,' currentPlayer.id:',currentPlayer.id);
-        console.log(`Player at index ${currentPlayerIndex} arrived at a property owned by another player.`);
+        logger.debug('cell.owner:',cell.owner,' currentPlayer._id:',currentPlayer._id,' currentPlayer.id:',currentPlayer.id);
+        logger.debug(`Player at index ${currentPlayerIndex} arrived at a property owned by another player.`);
         const event = {actionType: 'payRent', cellPosition:cell.position,payAmount:rentAmount};
         await saveEvent(game,event)
     }else if(cell.type === 'property' && String(cell.owner) === String(currentPlayer.id) && cell.level < 3 ){
         //询问是否需要升级地产
-        console.log(`Player at index ${currentPlayerIndex} arrived at their own property.`);
+        logger.debug(`Player at index ${currentPlayerIndex} arrived at their own property.`);
         const event = {actionType: 'upgradeProperty', cellPosition:cell.position,payAmount:cell.upgradeCost};
         await saveEvent(game,event)
     }else if(cell.type === 'utility'){
         //支付费用
-        console.log(`Player at index ${currentPlayerIndex} arrived at a utility.`);
+        logger.debug(`Player at index ${currentPlayerIndex} arrived at a utility.`);
         let event = {}; 
         if ( cell.name === '行祈福' ){
             event = {actionType: 'showMessage', messageType:'getUtility', message:`行祈福，获得500文奖励`,payAmount:-500 };
@@ -234,12 +237,12 @@ const generateEvents = async (game)=>{
         await saveEvent(game,event)
     }else if(cell.type === 'chance'){
         //抽取机会卡
-        console.log(`Player at index ${currentPlayerIndex} arrived at a chance card.`);
+        logger.debug(`Player at index ${currentPlayerIndex} arrived at a chance card.`);
         const event = await randomSelectChance(game);
         await saveEvent(game,event)
     }else if(cell.type === 'question'){
         //抽取问答卡
-        console.log(`Player at index ${currentPlayerIndex} arrived at a question card.`);
+        logger.debug(`Player at index ${currentPlayerIndex} arrived at a question card.`);
         const questions = await Question.find({ mapId: game.mapId });
         const randomIndex = Math.random() * questions.length | 0; // Shuffle the questions
         const question = questions[randomIndex];
@@ -258,18 +261,18 @@ const generateEvents = async (game)=>{
         await saveEvent(game,event)
     }else if(cell.type === 'hospital'){
         //进入医馆
-        console.log(`Player at index ${currentPlayerIndex} arrived at the hospital.`);
+        logger.debug(`Player at index ${currentPlayerIndex} arrived at the hospital.`);
         const event = {actionType: 'showMessage', messageType:'getHospital', message:'进入医馆，请支付500文',payAmount:500 };
         await saveEvent(game,event)
     }else if(cell.type === 'jail'){
         //进入大理寺
-        console.log(`Player at index ${currentPlayerIndex} arrived at the jail.`);
+        logger.debug(`Player at index ${currentPlayerIndex} arrived at the jail.`);
         //提示需要暂停一轮
         const event = {actionType: 'showMessage', messageType:'getJail',message:'来到大理寺，须暂停一轮' };
         await saveEvent(game,event)
     }else if(cell.type === 'security-company'){
         //进入镖局
-        console.log(`Player at index ${currentPlayerIndex} arrived at the security company.`);
+        logger.debug(`Player at index ${currentPlayerIndex} arrived at the security company.`);
         const event = {actionType: 'getSecurityCompany', cellPosition:cell.position,message:'先支付500文，然后选择你要到达的地方',payAmount:500};
         await saveEvent(game,event)
     }
@@ -285,7 +288,7 @@ const randomSelectChance = async (game) => {
     const algoExpress = chance.payAmountAlgo;
     if(algoExpress){
         const match = algoExpress.match(/^(\-|\+)?(\w+)\((\d+)\,(\d+)\)$/);
-        console.log("match:",match)
+        logger.debug("match:",match)
         if(match){
             const [express,sign,funcName,...params]= match;
             if(funcName==='random'){
@@ -385,7 +388,7 @@ const getMoney = async (req, res) => {
         const money = game.players[playerIndex].money || {};
         return success(res, { money });
     } catch (error) {
-        console.error('Error fetching player money:', error);
+        logger.error('Error fetching player money:', error);
         return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 }
@@ -394,14 +397,14 @@ const onArrived = async (req, res) => {
     try {
         const game = await queryCurrentGame(req); 
         const currentPlayerIndex = game.currentPlayerIndex ;
-        console.log(`Player at index ${currentPlayerIndex} `);  
+        logger.debug(`Player at index ${currentPlayerIndex} `);  
         const currentPlayer = game.players[currentPlayerIndex];
-        console.log("currentPlayer:",currentPlayer);
+        logger.debug("currentPlayer:",currentPlayer);
         
         if( game.events && game.events.length>0 ){
             const event = game.events[0];
             const cell = game.cells[event.cellPosition];
-            console.log("event.actionType:",event.actionType);
+            logger.debug("event.actionType:",event.actionType);
             if( 'payRent' === event.actionType ){  
                 const owner = game.players.map((p,index) =>  ({ ...(p.toObject({ getters: true })), index }) ).find(p => String(p.id) === String(cell.owner));
                 return success(res, {...event.toObject({ getters: true }), cell, owner, rentAmount: event.payAmount});
@@ -419,13 +422,13 @@ const onArrived = async (req, res) => {
             return success(res, { actionType: 'nothing', playerStatus: game.playerStatus });
         } else {
             if(game.playerStatus !== 'completed'){
-                console.warn('only arrive-cell & completed status can call this method.');
+                logger.warn('only arrive-cell & completed status can call this method.');
             }
             return success(res, { actionType: 'nothing', playerStatus: game.playerStatus });
         }
 
     } catch (error) {
-        console.error('Error occurred after player move:', error);
+        logger.error('Error occurred after player move:', error);
         return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }  
 };
@@ -443,7 +446,7 @@ const getCurrentQuestion = async (req, res) => {
             return fail(res, 'NO_QUESTION', 'No current question found', 404);
         }
     } catch (error) {
-        console.error('Error fetching current question:', error);
+        logger.error('Error fetching current question:', error);
         return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 }
@@ -455,9 +458,9 @@ const canBankrupt = (game)=>{
     }
     if(event.payAmount>0){
         const currentPlayerIndex = game.currentPlayerIndex ;
-        console.log(`Player at index ${currentPlayerIndex} `);  
+        logger.debug(`Player at index ${currentPlayerIndex} `);  
         const currentPlayer = game.players[currentPlayerIndex];
-        console.log("totalAmt(currentPlayer.money):",totalAmt(currentPlayer.money),"event.payAmount:",event.payAmount)
+        logger.debug("totalAmt(currentPlayer.money):",totalAmt(currentPlayer.money),"event.payAmount:",event.payAmount)
         if(totalAmt(currentPlayer.money)<event.payAmount){
             return [{playerIndex:currentPlayerIndex,payAmount:event.payAmount,totalCash:totalAmt(currentPlayer.money)}];
         }
@@ -494,7 +497,7 @@ const getCurrentChance = async (req, res) => {
             return fail(res, 'NO_CHANCE', 'No current question found', 404);
         }
     } catch (error) {
-        console.error('Error fetching current question:', error);
+        logger.error('Error fetching current question:', error);
         return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 }
@@ -561,7 +564,7 @@ const answerQuestion = async (req, res) => {
             return fail(res, 'NO_QUESTION', 'No current question found', 404);
         }
     } catch (error) {
-        console.error('Error fetching current question:', error);
+        logger.error('Error fetching current question:', error);
         return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 }
@@ -613,7 +616,7 @@ const endTurn = async (req, res) => {
 const getPayForPropertyEvent = async (req, res)=>{
     const game = await queryCurrentGame(req); 
     const currentPlayerIndex = game.currentPlayerIndex ;
-    console.log(`Player at index ${currentPlayerIndex} paying rent`);  
+    logger.debug(`Player at index ${currentPlayerIndex} paying rent`);  
     const currentPlayer = game.players[currentPlayerIndex];
     const event = game.events[0]
     if(!event || event.actionType !== 'buyProperty'){
@@ -628,10 +631,10 @@ const getPayForPropertyEvent = async (req, res)=>{
 const payForPropertyAndEndTurn = async (req, res) => {
     const game = await queryCurrentGame(req); 
     const currentPlayerIndex = game.currentPlayerIndex ;
-    console.log(`Player at index ${currentPlayerIndex} `);  
+    logger.debug(`Player at index ${currentPlayerIndex} `);  
     const currentPlayer = game.players[currentPlayerIndex];
     const cell = game.cells[currentPlayer.position];
-    console.log(`currentPlayer:`,currentPlayer);
+    logger.debug(`currentPlayer:`,currentPlayer);
 
     //检查events
     const event = game.events.shift()
@@ -643,13 +646,13 @@ const payForPropertyAndEndTurn = async (req, res) => {
     try {
         pay(currentPlayer, null, req.body.yourSelectedMoney, req.body.otherSelectedMoney, cell.price);
     } catch (error) {
-        console.error('Error during property purchase payment:', error);
+        logger.error('Error during property purchase payment:', error);
         return fail(res, 'PAYMENT_ERROR', error.message, 400);
     }
 
     // 将地产的所有者设置为当前玩家
     if (cell.owner){
-        console.log(`Property is already owned by another player. Cannot purchase.`);
+        logger.debug(`Property is already owned by another player. Cannot purchase.`);
         return fail(res, 'PROPERTY_OWNED', 'Property is already owned by another player. Cannot purchase.', 400);
     }
     cell.owner = currentPlayer.id;
@@ -671,10 +674,10 @@ const payForPropertyAndEndTurn = async (req, res) => {
 const cancelBuyPropertyAndEndTurn = async (req, res) => {
     const game = await queryCurrentGame(req); 
     const currentPlayerIndex = game.currentPlayerIndex ;
-    console.log(`Player at index ${currentPlayerIndex} `);  
+    logger.debug(`Player at index ${currentPlayerIndex} `);  
     const currentPlayer = game.players[currentPlayerIndex];
     const cell = game.cells[currentPlayer.position];
-    console.log(`currentPlayer:`,currentPlayer);
+    logger.debug(`currentPlayer:`,currentPlayer);
 
     //检查events
     const event = game.events.shift()
@@ -699,10 +702,10 @@ const cancelBuyPropertyAndEndTurn = async (req, res) => {
 const cancelUpgradePropertyAndEndTurn = async (req, res) => {
     const game = await queryCurrentGame(req); 
     const currentPlayerIndex = game.currentPlayerIndex ;
-    console.log(`Player at index ${currentPlayerIndex} `);  
+    logger.debug(`Player at index ${currentPlayerIndex} `);  
     const currentPlayer = game.players[currentPlayerIndex];
     const cell = game.cells[currentPlayer.position];
-    console.log(`currentPlayer:`,currentPlayer);
+    logger.debug(`currentPlayer:`,currentPlayer);
 
     //检查events
     const event = game.events.shift()
@@ -727,7 +730,7 @@ const cancelUpgradePropertyAndEndTurn = async (req, res) => {
 const getPayForUpgradePropertyEvent = async (req, res)=>{
     const game = await queryCurrentGame(req); 
     const currentPlayerIndex = game.currentPlayerIndex ;
-    console.log(`Player at index ${currentPlayerIndex} paying rent`);  
+    logger.debug(`Player at index ${currentPlayerIndex} paying rent`);  
     const currentPlayer = game.players[currentPlayerIndex];
     const event = game.events[0]
     if(!event || event.actionType !== 'upgradeProperty'){
@@ -742,12 +745,12 @@ const getPayForUpgradePropertyEvent = async (req, res)=>{
 const payForUpgradePropertyAndEndTurn = async (req, res) => {
     const game = await queryCurrentGame(req); 
     const currentPlayerIndex = game.currentPlayerIndex ;
-    console.log(`Player at index ${currentPlayerIndex} `);  
+    logger.debug(`Player at index ${currentPlayerIndex} `);  
     const currentPlayer = game.players[currentPlayerIndex];
     const cell = game.cells[currentPlayer.position];
-    console.log(`currentPlayer:`,currentPlayer);
+    logger.debug(`currentPlayer:`,currentPlayer);
     if( cell.level >= 3 ){
-        console.log(`Property is already at max level. Cannot upgrade.`);
+        logger.debug(`Property is already at max level. Cannot upgrade.`);
         return fail(res, 'PROPERTY_MAX_LEVEL', 'Property is already at max level. Cannot upgrade.', 400);
     }
 
@@ -759,22 +762,22 @@ const payForUpgradePropertyAndEndTurn = async (req, res) => {
     
     // 支付费用
     const data = req.body;
-    console.log('Received rent payment data:', data);
+    logger.debug('Received rent payment data:', data);
     const yourSelectedMoney = data.yourSelectedMoney;
     const ownerSelectedMoney = data.otherSelectedMoney;
 
     try {
         pay(currentPlayer, null, yourSelectedMoney, ownerSelectedMoney, cell.upgradeCost);
     } catch (error) {
-        console.error('Error during upgrade payment:', error);
+        logger.error('Error during upgrade payment:', error);
         return fail(res, 'PAYMENT_ERROR', error.message, 400);
     }
 
-    console.log("pay success!");
+    logger.debug("pay success!");
 
     // 将地产的所有者设置为当前玩家
     if (String(cell.owner) !== String(currentPlayer.id)){
-        console.log(`Property is not owned by the current player. Cannot upgrade.`);
+        logger.debug(`Property is not owned by the current player. Cannot upgrade.`);
         return fail(res, 'PROPERTY_NOT_OWNED', 'Property is not owned by the current player. Cannot upgrade.', 400);
     }
     cell.level++;
@@ -796,7 +799,7 @@ const payForUpgradePropertyAndEndTurn = async (req, res) => {
 const getPayRentEvent = async (req, res)=>{
     const game = await queryCurrentGame(req); 
     const currentPlayerIndex = game.currentPlayerIndex ;
-    console.log(`Player at index ${currentPlayerIndex} paying rent`);  
+    logger.debug(`Player at index ${currentPlayerIndex} paying rent`);  
     const currentPlayer = game.players[currentPlayerIndex];
     const event = game.events[0]
     if(!event || event.actionType !== 'payRent'){
@@ -814,7 +817,7 @@ const getPayRentEvent = async (req, res)=>{
 const payRentAndEndTurn = async (req, res) => {
     const game = await queryCurrentGame(req); 
     const currentPlayerIndex = game.currentPlayerIndex ;
-    console.log(`Player at index ${currentPlayerIndex} paying rent`);  
+    logger.debug(`Player at index ${currentPlayerIndex} paying rent`);  
     const currentPlayer = game.players[currentPlayerIndex];
     const cell = game.cells[currentPlayer.position];
 
@@ -827,21 +830,21 @@ const payRentAndEndTurn = async (req, res) => {
     
     const owner = game.players.find(p => String(p.id) === String(cell.owner));
     if (!owner) {
-        console.log(`Owner not found for property at position ${currentPlayer.position}`);
+        logger.debug(`Owner not found for property at position ${currentPlayer.position}`);
         return fail(res, 'OWNER_NOT_FOUND', 'Owner not found.', 400);
     }
     
     const rentAmount = cell.rent * Math.pow(2,(cell.level-1));
     
     const data = req.body;
-    console.log('Received rent payment data:', data);
+    logger.debug('Received rent payment data:', data);
     const yourSelectedMoney = data.yourSelectedMoney;
     const ownerSelectedMoney = data.otherSelectedMoney;
 
     try {
         pay(currentPlayer, owner, yourSelectedMoney, ownerSelectedMoney, rentAmount);
     } catch (error) {
-        console.error('Error during rent payment:', error);
+        logger.error('Error during rent payment:', error);
         return fail(res, 'PAYMENT_ERROR', error.message, 400);
     }
 
@@ -860,7 +863,7 @@ const payRentAndEndTurn = async (req, res) => {
 const payForSecurityCompany = async (req, res) => {
     const game = await queryCurrentGame(req); 
     const currentPlayerIndex = game.currentPlayerIndex ;
-    console.log(`Player at index ${currentPlayerIndex} pay for security company`);  
+    logger.debug(`Player at index ${currentPlayerIndex} pay for security company`);  
     const currentPlayer = game.players[currentPlayerIndex];
     const securityCompanyCell = game.cells[currentPlayer.position];
 
@@ -875,7 +878,7 @@ const payForSecurityCompany = async (req, res) => {
     }
 
     const data = req.body;
-    console.log('Payment data:', data);
+    logger.debug('Payment data:', data);
     const yourSelectedMoney = data.yourSelectedMoney;
     const otherSelectedMoney = data.otherSelectedMoney;
     const forwardStep = data.forwardStep;
@@ -883,7 +886,7 @@ const payForSecurityCompany = async (req, res) => {
     try {
         pay(currentPlayer, null, yourSelectedMoney, otherSelectedMoney, 500);
     } catch (error) {
-        console.error('Error during payment:', error);
+        logger.error('Error during payment:', error);
         return fail(res, 'PAYMENT_ERROR', error.message, 400);
     }
 
@@ -896,7 +899,7 @@ const payForSecurityCompany = async (req, res) => {
 const cancelSecurityCompany = async (req, res) => {
     const game = await queryCurrentGame(req); 
     const currentPlayerIndex = game.currentPlayerIndex ;
-    console.log(`Player at index ${currentPlayerIndex} pay for security company`);  
+    logger.debug(`Player at index ${currentPlayerIndex} pay for security company`);  
     const currentPlayer = game.players[currentPlayerIndex];
     const securityCompanyCell = game.cells[currentPlayer.position];
 
@@ -929,14 +932,14 @@ const pay = (currentPlayer, otherPlayer, yourSelectedMoney, otherSelectedMoney, 
         otherTotal += denomination.replace('cash', '') * amount;
     }
     if (yourTotal - otherTotal !== payAmount) {
-        console.log(`Selected money does not match pay amount. Your total: ${yourTotal}, Other total: ${otherTotal}, Pay amount: ${payAmount}`);
+        logger.debug(`Selected money does not match pay amount. Your total: ${yourTotal}, Other total: ${otherTotal}, Pay amount: ${payAmount}`);
         throw new Error('Selected money does not match pay amount.');
     }
 
     //具体支付
     for (const [denomination, amount] of Object.entries(yourSelectedMoney)) {
         if(currentPlayer.money[denomination] < amount) {
-            console.log(`Player does not have enough ${denomination}.`);
+            logger.debug(`Player does not have enough ${denomination}.`);
             throw new Error(`Player does not have enough ${denomination}.`);
         }
         currentPlayer.money[denomination] -= amount;
@@ -947,7 +950,7 @@ const pay = (currentPlayer, otherPlayer, yourSelectedMoney, otherSelectedMoney, 
     for (const [denomination, amount] of Object.entries(otherSelectedMoney)) {
         if(otherPlayer) {/* 为空表示对方是柜坊 */
             if(otherPlayer.money[denomination] < amount) {
-                console.log(`Player does not have enough ${denomination}.`);
+                logger.debug(`Player does not have enough ${denomination}.`);
                 throw new Error(`Player does not have enough ${denomination}.`);
             }
             otherPlayer.money[denomination] -= amount;
@@ -960,7 +963,7 @@ const totalAmt = (money) => {
     const moneyJson = money.toObject?money.toObject({ getters: true }):money
     let total = 0;
     for (const [denomination, amount] of Object.entries(moneyJson)) {
-        console.log("denomination:",denomination)
+        logger.debug("denomination:",denomination)
         if(!denomination.startsWith('cash')){
             continue;
         }
@@ -975,7 +978,7 @@ const totalAmt = (money) => {
 const exchange = async (req, res)=>{
     const game = await queryCurrentGame(req); 
     const currentPlayerIndex = game.currentPlayerIndex ;
-    console.log(`Player at index ${currentPlayerIndex} paying rent`);  
+    logger.debug(`Player at index ${currentPlayerIndex} paying rent`);  
     const currentPlayer = game.players[currentPlayerIndex];
 
     const data = req.body;
@@ -1020,7 +1023,7 @@ const getCurrentMessage = async (req, res) => {
         const bankruptPlayerIndexs = canBankrupt(game).map(p=>p.playerIndex);
         return success(res, { exists: true, ...event.toJSON(), bankruptPlayerIndexs })
     } catch (error) {
-        console.error('Error occurred while fetching current message:', error);
+        logger.error('Error occurred while fetching current message:', error);
         return fail(res, 'INTERNAL_ERROR', 'Internal server error', 500);
     }
 };
@@ -1044,7 +1047,7 @@ const payForMessage = async (req, res) => {
         }
 
         const data = req.body;
-        console.log('Received rent payment data:', data);
+        logger.debug('Received rent payment data:', data);
         const messageType = event.messageType;
 
         const ret = {};
@@ -1089,7 +1092,7 @@ const payForMessage = async (req, res) => {
         return success(res, ret);        
         
     } catch (error) {
-        console.error('Error occurred while processing message payment:', error);
+        logger.error('Error occurred while processing message payment:', error);
         return fail(res, 'INTERNAL_ERROR', 'Internal server error', 500);
     }
 };
@@ -1115,19 +1118,19 @@ const consumeMessage = async (req, res) => {
         }
 
         if (messageType != event.messageType) {
-            console.log(`messageType not match! expected: ${event.messageType}, received: ${messageType}`);
+            logger.debug(`messageType not match! expected: ${event.messageType}, received: ${messageType}`);
             return fail(res, 'MESSAGE_TYPE_MISMATCH', 'messageType not match!', 400);
         }
 
         if(messageType==='getJail'){
             //TODO 检查当前位置是否是"大理寺"
-            console.log(' before, currentPlayer.waitingRound:',currentPlayer.waitingRound);
+            logger.debug(' before, currentPlayer.waitingRound:',currentPlayer.waitingRound);
             currentPlayer.waitingRound = (currentPlayer.waitingRound===undefined?1:(currentPlayer.waitingRound+1));
-            console.log(' after, currentPlayer.waitingRound:',currentPlayer.waitingRound);
+            logger.debug(' after, currentPlayer.waitingRound:',currentPlayer.waitingRound);
             ret.payAmount = 0;
         }else if(messageType==='waiting'){
             if(currentPlayer.waitingRound<=0){
-                console.log("currentPlayer.waitingRound:",currentPlayer.waitingRound);
+                logger.debug("currentPlayer.waitingRound:",currentPlayer.waitingRound);
                 return fail(res, 'CONSUME_FAIL', 'Consume message fail.', 400);
             }
             currentPlayer.waitingRound--;
@@ -1138,15 +1141,15 @@ const consumeMessage = async (req, res) => {
         if(game.events.length===0){
             ret.action = 'endTurn';
             //处理完立即endTurn
-            console.log("before game.currentPlayerIndex:",game.currentPlayerIndex);
+            logger.debug("before game.currentPlayerIndex:",game.currentPlayerIndex);
             game.currentPlayerIndex = nextPlayerIndex(game);
             game.playerStatus = 'before-dice';
             ret.currentPlayerIndex=game.currentPlayerIndex;
-            console.log("after game.currentPlayerIndex:",game.currentPlayerIndex);
+            logger.debug("after game.currentPlayerIndex:",game.currentPlayerIndex);
             await game.save();
             //检查切换后玩家是否处于暂停状态？
             const newPlayer = game.players[game.currentPlayerIndex];
-            console.log("newPlayer.waitingRound:",newPlayer.waitingRound);
+            logger.debug("newPlayer.waitingRound:",newPlayer.waitingRound);
             if (newPlayer.waitingRound>0){
                 ret.isWaiting=true;
             }
@@ -1159,7 +1162,7 @@ const consumeMessage = async (req, res) => {
             return success(res, ret); 
         }
     } catch (error) {
-        console.error('Error occurred while consuming message:', error);
+        logger.error('Error occurred while consuming message:', error);
         return fail(res, 'INTERNAL_ERROR', 'Internal server error', 500);
     }
 };
@@ -1167,7 +1170,7 @@ const consumeMessage = async (req, res) => {
 const getBankruptInfos = async (req, res)=>{
     const game = await queryCurrentGame(req); 
     const bankruptInfos = canBankrupt(game)
-    console.log("bankruptInfos:",bankruptInfos);
+    logger.debug("bankruptInfos:",bankruptInfos);
     return success(res, { bankruptInfos });
 }
 
@@ -1219,7 +1222,7 @@ const bankrupt = async (req, res)=>{
             return false;
         }
     });
-    console.log("new events:",events);
+    logger.debug("new events:",events);
     game.events = events;
     if(game.events.length===0){
         game.playerStatus = 'completed';
@@ -1243,8 +1246,8 @@ const isObserver = async (req, res) => {
     const user = getCurrentUser(req);
     const game = await queryCurrentGame(req);  
     const observers = game.observers || [];
-    console.log("observers:", observers.map((o)=>String(o)));
-    console.log("current user id:", String(user.id));
+    logger.debug("observers:", observers.map((o)=>String(o)));
+    logger.debug("current user id:", String(user.id));
     const isObserver = observers.map((o)=>String(o)).includes(String(user.id));
     return success(res, { isObserver });
 }

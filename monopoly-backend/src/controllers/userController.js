@@ -6,6 +6,9 @@ import Game from '../models/Game.js';
 import Session from '../models/Session.js';
 import {JWT_SECRET,SESSION_TTL_MS} from '../config/securityConfig.js';
 import { success, fail } from '../utils/response.js';
+import { getLogger } from '../config/logger.js';
+
+const logger = getLogger('controller.user');
 
 // 创建会话的工具函数
 async function createSession(userId,gameId) {
@@ -58,7 +61,7 @@ export const register = async (req, res) => {
       user: { id: user._id, username: user.username, nickname: user.nickname },
     }, 201);
   } catch (error) {
-    console.error('Register error:', error);
+    logger.error('Register error:', error);
     return fail(res, 'INTERNAL_ERROR', '服务器内部错误', 500);
   }
 };
@@ -111,7 +114,7 @@ export const login = async (req, res) => {
       user: { id: user._id, username: user.username, nickname: user.nickname },
     });
   } catch (error) {
-    console.error('Login error:', error);
+    logger.error('Login error:', error);
     return fail(res, 'INTERNAL_ERROR', '服务器内部错误', 500);
   }
 };

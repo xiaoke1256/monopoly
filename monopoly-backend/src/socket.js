@@ -17,10 +17,13 @@ import {
     listenPayForPropertyMsg,
     listenQuestionMsg
 } from "./ws/gameWs.js";
+import { getLogger } from './config/logger.js';
+
+const logger = getLogger('ws.socket');
 
 export function initWebSocket(app){
     app.ws('/ws',(ws, req)=>{
-        console.log('Websocket has Connected!');
+        logger.info('Websocket has Connected!');
     });
     app.ws('/ws/gm/invite',acceptPlyerApply);
     app.ws('/ws/gm/invitee',acceptInviterNotice);

@@ -1,12 +1,15 @@
 import Map from '../models/Map.js';
 import { success, fail } from '../utils/response.js';
+import { getLogger } from '../config/logger.js';
+
+const logger = getLogger('controller.map');
 
 const getAllMaps = async (req, res) => {
     try {
         const maps = await Map.find();
         return success(res, { maps });
     } catch (error) {
-        console.error('Error fetching all maps:', error);
+        logger.error('Error fetching all maps:', error);
         return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };
@@ -19,7 +22,7 @@ const getMapById = async (req, res) => {
         }
         return success(res, { map });
     } catch (error) {
-        console.error('Error fetching map by id:', error);
+        logger.error('Error fetching map by id:', error);
         return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };
@@ -32,7 +35,7 @@ const getDefaultMap = async (req, res) => {
         }
         return success(res, { map });
     } catch (error) {
-        console.error('Error fetching default map:', error);
+        logger.error('Error fetching default map:', error);
         return fail(res, 'INTERNAL_ERROR', error.message, 500);
     }
 };

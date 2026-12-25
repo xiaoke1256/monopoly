@@ -1,9 +1,13 @@
+import { getLogger } from '../config/logger.js';
+
+const logger = getLogger('ws.gameManage');
+
 export const acceptPlyerApplyWs = {};
 
 const inviteWsCallBacks = {};
 
 export function sendToInviter(roomNo,sessionId,msg,callBack){
-    console.log("roomNo:",roomNo,"sessionId:",sessionId,"msg:",msg)
+    logger.debug("roomNo:",roomNo,"sessionId:",sessionId,"msg:",msg)
     const ws = acceptPlyerApplyWs[roomNo];
     //console.log("ws:",ws)
     inviteWsCallBacks[sessionId] = callBack;
@@ -14,42 +18,42 @@ export function sendToInviter(roomNo,sessionId,msg,callBack){
 export const acceptPlyerApply = (ws, req) => {
     const { roomNo } = req.query;
     if (!roomNo) {
-        console.error('缺少必要参数: roomNo');
+        logger.error('缺少必要参数: roomNo');
         ws.close(1008, '缺少必要参数');
         return;
     }
-    console.log('邀请者连接成功 roomNo:', roomNo);
+    logger.info('邀请者连接成功 roomNo:', roomNo);
     ws.send(`连接成功 roomNo:${roomNo}`);
     acceptPlyerApplyWs[roomNo] = ws;
 
     ws.on('message', (msg) => {
-        console.log('收到邀请者消息:', msg);
+        logger.debug('收到邀请者消息:', msg);
         try {
             const response = JSON.parse(msg);
             const sessionId = response.sessionId;
             if (!inviteWsCallBacks[sessionId]){
-                console.error("no call back function :",sessionId);
+                logger.error("no call back function :",sessionId);
                 return;
             }
             const result = inviteWsCallBacks[sessionId](response)
             if ( result && result instanceof Promise ){
                 result.then((data)=>{
-                    console.info("data:",data);
+                    logger.info("data:",data);
                     delete inviteWsCallBacks[sessionId]
                 }).catch((error)=>{ 
-                    console.error(error);
+                    logger.error(error);
                     delete inviteWsCallBacks[sessionId]
                 });
             }else{
                 delete inviteWsCallBacks[sessionId]
             }
         } catch (e) {
-            console.error('消息解析失败:', msg, e);
+            logger.error('消息解析失败:', msg, e);
         }
     });
 
     ws.on('close', () => {
-        console.log('邀请者连接关闭 roomNo:', roomNo);
+        logger.info('邀请者连接关闭 roomNo:', roomNo);
         delete acceptPlyerApplyWs[roomNo];
     });
 }
@@ -59,9 +63,9 @@ const acceptInviterNoticeWs = {};
 const inviterWsCallBacks = {};
 
 export function sendToInvitee(roomNo,msg,callBack){
-    console.log("in sendToInvitee, roomNo:",roomNo,"msg:",msg)
+    logger.debug("in sendToInvitee, roomNo:",roomNo,"msg:",msg)
     inviterWsCallBacks[roomNo] = callBack;
-    console.log("acceptInviterNoticeWs[roomNo]:",acceptInviterNoticeWs[roomNo]);
+    logger.debug("acceptInviterNoticeWs[roomNo]:",acceptInviterNoticeWs[roomNo]);
     if (acceptInviterNoticeWs[roomNo]) {
         for (const ws of acceptInviterNoticeWs[roomNo]){
             ws.send(msg)
@@ -73,8 +77,8 @@ export function sendToInvitee(roomNo,msg,callBack){
 export const acceptInviterNotice = (ws, req) => {
     const { roomNo,sessionId } = req.query;
     if (!roomNo || !sessionId ) {
-        console.error('缺少必要参数 roomNo:',roomNo,'sessionId:',sessionId);
-        ws.close(1008, '缺少必要参数 roomNo:',roomNo,'sessionId:',sessionId);
+        logger.error('缺少必要参数 roomNo:',roomNo,'sessionId:',sessionId);
+        ws.close(1008, '缺少必要参数 roomNo,sessionId');
         return;
     }
 
@@ -86,41 +90,41 @@ export const acceptInviterNotice = (ws, req) => {
     ws.send(`连接成功 roomNo:${roomNo},sessionId:${sessionId}`);
 
     ws.on('message', (msg) => {
-        console.log('收到邀请者消息:', msg);
+        logger.debug('收到邀请者消息:', msg);
         try {
             const response = JSON.parse(msg);
             if(!inviterWsCallBacks[roomNo]){
-                console.error("no call back function :",roomNo);
+                logger.error("no call back function :",roomNo);
                 return;
             }
             const result = inviterWsCallBacks[roomNo](response)
             if ( result && result instanceof Promise ){
                 result.then((data)=>{
-                    console.info("data:",data);
+                    logger.info("data:",data);
                     delete inviterWsCallBacks[roomNo]
                 }).catch((error)=>{ 
-                    console.error(error);
+                    logger.error(error);
                     delete inviterWsCallBacks[roomNo]
                 });
             }else{
                 delete inviterWsCallBacks[roomNo]
             }
         } catch (e) {
-            console.error('消息解析失败:', msg, e);
+            logger.error('消息解析失败:', msg, e);
         }
     });
 
     ws.on('close', () => {
-        console.log('受邀者连接关闭 roomNo,sessionId:', roomNo,sessionId);
+        logger.info('受邀者连接关闭 roomNo,sessionId:', roomNo,sessionId);
         if (!acceptInviterNoticeWs[roomNo]){
-            console.error('该ws没有保存');
+            logger.error('该ws没有保存');
             return;
         }
         let index = acceptInviterNoticeWs[roomNo].indexOf(ws);
         if (index !== -1) {
             acceptInviterNoticeWs[roomNo].splice(index, 1);
         }else{
-            console.error('该ws没有保存');
+            logger.error('该ws没有保存');
             return;
         }
         if (acceptInviterNoticeWs[roomNo].length===0){

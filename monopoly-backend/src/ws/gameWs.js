@@ -1,5 +1,8 @@
 import { getCurrentSession } from "../utils/security.js";
 import Game from '../models/Game.js';
+import { getLogger } from '../config/logger.js';
+
+const logger = getLogger('ws.game');
 
 const queryCurrentGame = async (req)=> {
     const session = await getCurrentSession(req)
@@ -20,7 +23,7 @@ const createWsHandle = (wsHolder,name)=>{
     const wsName = name?name:'gameWebSocket';
     return  async (ws, req) => {
 
-        console.log(`${wsName} is connecting...`)
+        logger.info(`${wsName} is connecting...`)
 
         const game = await queryCurrentGame(req);
         const gameId = game._id;
@@ -31,43 +34,43 @@ const createWsHandle = (wsHolder,name)=>{
             wsHolder[gameId]=[ws];
         }
 
-        console.log(`${wsName} 连接成功:`, gameId);
+        logger.info(`${wsName} 连接成功:`, gameId);
         ws.send(`${wsName} 连接成功:${gameId}`);
 
 
         ws.on('message', (msg) => {
-            console.log('收到页面消息:', msg);
+            logger.debug('收到页面消息:', msg);
             try {
                 const response = JSON.parse(msg);
                 if(wsHolder[gameId]){
                     for(const toWs of wsHolder[gameId]){
                         if(toWs===ws){
                             //防止自己发给自己，引起死循环
-                            console.log(`${wsName} 跳过自己发给自己。`)
+                            logger.debug(`${wsName} 跳过自己发给自己。`)
                             continue;
                         }
                         toWs.send(msg);
-                        console.log(`${wsName} 发送了消息`)
+                        logger.debug(`${wsName} 发送了消息`)
                     }
                 }
                 
             } catch (e) {
-                console.error(`${wsName}消息解析失败:`, msg, e);
+                logger.error(`${wsName}消息解析失败:`, msg, e);
             }
 
         });
 
         ws.on('close', () => {
-            console.log(`${wsName} 连接关闭 gameId:`, gameId);
+            logger.info(`${wsName} 连接关闭 gameId:`, gameId);
             if (!wsHolder[gameId]){
-                console.error('该ws没有保存');
+                logger.error('该ws没有保存');
                 return;
             }
             const index = wsHolder[gameId].indexOf(ws);
             if (index !== -1) {
                 wsHolder[gameId].splice(index, 1);
             }else{
-                console.error('该ws没有保存');
+                logger.error('该ws没有保存');
                 return;
             }
             if (wsHolder[gameId].length===0){
@@ -94,7 +97,7 @@ const gameDiceWs = {};
 
 export const sendDiceWsMsg = (gameId,msg) => {
     if(!gameDiceWs[gameId] ||gameDiceWs[gameId].length==0 ) {
-        console.log("ws未保存");
+        logger.debug("ws未保存");
     }
     if (gameDiceWs[gameId]) {
         for (const ws of gameDiceWs[gameId]){
