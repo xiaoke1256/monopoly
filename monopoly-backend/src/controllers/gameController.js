@@ -1121,7 +1121,6 @@ const consumeMessage = async (req, res) => {
 
         if(messageType==='getJail'){
             //TODO 检查当前位置是否是"大理寺"
-            //TODO 检查当前位置是否是“大理寺”
             console.log(' before, currentPlayer.waitingRound:',currentPlayer.waitingRound);
             currentPlayer.waitingRound = (currentPlayer.waitingRound===undefined?1:(currentPlayer.waitingRound+1));
             console.log(' after, currentPlayer.waitingRound:',currentPlayer.waitingRound);
