@@ -227,11 +227,11 @@ const initMap = async () => {
                 "lv2":{
                     image:'tower1-lv2',
                     textStyle:{top:"-2%",marginTop:"11%",display:'none'},
-                    colorStyle:{width:'20%',height:'100%',position: 'relative',left:'15%'}
+                    colorStyle:{width:'20%',height:'70%',position: 'relative',left:'15%'}
                 },
                 "lv3":{
                     image:'tower1-lv3',
-                    textStyle:{top:"-2%",marginTop:"11%"},
+                    textStyle:{top:"-2%",marginTop:"11%",display:'none'},
                     colorStyle:{borderRadius: '50% / 7%',width:'8%',height:'65%',position: 'relative',left:'18.94%'}
                 }
             };
