@@ -55,7 +55,8 @@ export default {
     },
     data() {
         return {
-            isVisible: this.show
+            isVisible: this.show,
+            isClosing: false
         };
     },
     methods: {
@@ -73,6 +74,13 @@ export default {
         show(newVal) {
             this.isVisible = newVal;
             console.log('Modal show prop changed to:', newVal);
+            if(!newVal) {
+                this.isClosing = true;
+                const it = setTimeout(() => {
+                    this.isClosing = false;
+                    clearTimeout(it);
+                }, 100); // Assuming the modal close animation duration is 300ms
+            }
         },
         isVisible(newVal) {
             console.log('Modal isVisible changed to:', newVal);
@@ -80,7 +88,11 @@ export default {
                 const it = setTimeout(() => {
                     this.$emit('update:show', false);
                     it && clearTimeout(it);
-                }, 300); // Delay to allow modal close animation
+                    if(this.isClosing) {
+                        this.$emit('onClose');
+                        this.isClosing = false;
+                    }
+                }, 100); // Delay to allow modal close animation
             }
         }
 
