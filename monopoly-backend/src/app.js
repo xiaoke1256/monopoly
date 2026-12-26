@@ -19,6 +19,8 @@ connectDB();
 const app = express();
 const appLogger = getLogger('http');
 
+// 反向代理（如 Nginx）部署时，req.ip 才能取到真实客户端 IP 而非代理 IP
+app.set('trust proxy', true);
 app.use(cors());
 app.use(express.json());
 
@@ -37,7 +39,7 @@ app.use((req, res, next) => {
 app.use((req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
-    appLogger.info(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`);
+    appLogger.info(`${req.ip} ${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`);
   });
   next();
 });
