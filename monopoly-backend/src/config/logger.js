@@ -16,7 +16,7 @@ log4js.configure({
       type: 'console',
       layout: {
         type: 'pattern',
-        pattern: '%d{yyyy-MM-dd HH:mm:ss.SSS} %[%p%] [%c] - %m',
+        pattern: '%d{yyyy-MM-dd hh:mm:ss.SSS} %[%p%] [%c] - %m',
       },
     },
     // 全量日志文件（按天滚动，保留 14 天）
