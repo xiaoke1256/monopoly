@@ -139,11 +139,11 @@ export default {
                 uploadLog({logContent:`地图数据已读取:${JSON.stringify(gameData)}`})
                 this.currentPlayerIndex = gameData.currentPlayerIndex;
                 this.cells = gameData.cells;
-                this.players = gameData.players.filter(player => !player.isBankrupt)
+                this.players = gameData.players;
                 setPlayers(this.players);
                 console.log('玩家数据已读取:', this.players);
                 for(let i = 0; i < this.players.length; i++){
-                    this.locatePlayerToBlock(i, this.players[i].position);
+                    this.locatePlayerToBlock(i, this.players[i]?.position);
                 }
                 console.log('地图数据已读取:', this.cells);
                 uploadLog({logContent:`currentPlayerIndex 已被设定:${this.currentPlayerIndex}`})
@@ -398,11 +398,11 @@ export default {
             else if(player.position>=20 && player.position<=30){
                 zIndex = 30;
             }
-            return {
+            return Object.assign({
                 zIndex,
                 position: "absolute",
                 fontSize: "1.5vh"
-            };
+            },(player.isBankrupt?{display:'none'}:{}));
         }
     }
 }
