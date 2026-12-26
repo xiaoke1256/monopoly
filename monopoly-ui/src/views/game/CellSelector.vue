@@ -11,7 +11,7 @@
                     </div>
                     <img :src="buildingImage(cell)" :style="imageStyle(cell)" width="100%" height="100%" />
                 </div>
-                <div style="position: relative;text-align: center;font-family: 'STXinwei', 'FZWeibei', 'Weibei SC', 'serif';" >{{cell.name}}</div>
+                <div style="position: relative;text-align: center;font-family: 'STXinwei', 'FZWeibei', 'Weibei SC', 'serif';" >{{cell?.name}}</div>
             </div>
         </Card>
     </div>
@@ -58,7 +58,7 @@ export default {
         const cells = await getCurrentMap();
         this.players = getPlayers();
         const player = this.players[this.playerIndex]
-        this.yourName = player.name;
+        this.yourName = player?.name;
         const securityCompanyCell = cells.filter((cell)=>cell.type==='security-company')[0];
         const cellsForSelect = cells.slice(securityCompanyCell.position+1,cells.length)
         for(let i = 0;i < 20-(cells.length-securityCompanyCell.position);i++){
@@ -100,8 +100,8 @@ export default {
             const player = this.players.find(p => String(p._id) === String(ownerId));
             console.log("player:", player);
             if (player) {
-                if (player.name === '舞姬') return 'limeGreen';
-                if (player.name === '大理寺卿') return 'lightcoral';
+                if (player?.name === '舞姬') return 'limeGreen';
+                if (player?.name === '大理寺卿') return 'lightcoral';
             }
             return '#aaa';
         },

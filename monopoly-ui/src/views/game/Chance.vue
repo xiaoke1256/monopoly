@@ -57,7 +57,7 @@ export default {
         });
         console.log("MessageComponent mounted");
         this.players = getPlayers();
-        this.currentPlayerUserId = this.players[this.playerIndex].userId
+        this.currentPlayerUserId = this.players[this.playerIndex]?.userId
         this.loadChance();
     },
     unmounted(){
@@ -136,7 +136,7 @@ export default {
                 return this.currentPlayerUserId=== userInfo.id;
             }
             console.log("isYourTurn check:",this.players[this.yourPlayerIndex],userInfo.id);
-            return this.players[this.yourPlayerIndex].userId === userInfo.id;
+            return this.players[this.yourPlayerIndex]?.userId === userInfo.id;
             
         }
     }
