@@ -29,7 +29,7 @@ log4js.configure({
       numBackups: 14,
       layout: {
         type: 'pattern',
-        pattern: '%d{yyyy-MM-dd HH:mm:ss.SSS} [%p] [%c] - %m',
+        pattern: '%d{yyyy-MM-dd hh:mm:ss.SSS} [%p] [%c] - %m',
       },
     },
     // 错误日志文件（按大小滚动）
@@ -42,7 +42,7 @@ log4js.configure({
       numBackups: 30,
       layout: {
         type: 'pattern',
-        pattern: '%d{yyyy-MM-dd HH:mm:ss.SSS} [%p] [%c] - %m',
+        pattern: '%d{yyyy-MM-dd hh:mm:ss.SSS} [%p] [%c] - %m',
       },
     },
     // 仅把 ERROR 及以上级别分流到 errorFile
