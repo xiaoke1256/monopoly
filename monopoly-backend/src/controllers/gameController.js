@@ -27,13 +27,13 @@ const movePlayer = async (req, res ) => {
     try{
         const userInfo = getCurrentUser(req);
         const userId = userInfo.id;
-        req.params.playerIndex = parseInt(req.params.playerIndex);
-        const {playerIndex} = req.params;
+        
+        const game = await queryCurrentGame(req);
+        const playerIndex = game.currentPlayerIndex;
+        logger.debug(`Moving player at index ${playerIndex}`);
         if(playerIndex<0 || playerIndex>=4){
             throw new Error('Invalid player index');
         }
-        logger.debug(`Moving player at index ${playerIndex}`);
-        const game = await queryCurrentGame(req);
         const steps = game.currentDice;
         const player = game.players[playerIndex];
         if (!player) {
@@ -162,8 +162,8 @@ const dice = async (req, res)=>{
     if(game){
         //检查是否有权限
         if(game.playerStatus !== 'before-dice'){
-            logger.error('GAME_STATE_ERROR', '游戏状态错误', 400)
-            return fail(res, 'GAME_STATE_ERROR', '游戏状态错误', 400);
+            logger.error('GAME_STATE_ERROR', `游戏状态错误:${game.playerStatus}`, 400)
+            return fail(res, 'GAME_STATE_ERROR', `游戏状态错误`, 400);
         }
         const currentPlayer = game.players[game.currentPlayerIndex];
         if(String(currentPlayer.userId) !== String(session.userId)){
