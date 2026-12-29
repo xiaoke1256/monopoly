@@ -6,6 +6,7 @@ import connectDB from './config/db.js';
 import { initWebSocket } from './socket.js';
 import logger, { getLogger } from './config/logger.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { authMiddleware } from './middleware/authMiddleware.js';
 
 // 防止 WebSocket 解析异常导致进程崩溃
 process.on('uncaughtException', (err) => {
@@ -45,7 +46,8 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use('/monopoly/api', webRouter);
+// 全局鉴权：白名单接口放行，其余强制校验 JWT + Session（被踢/过期 → 401）
+app.use('/monopoly/api', authMiddleware, webRouter);
 
 // 全局统一错误处理：RequireLoginError → 401，其他 → 500
 // 注意：必须放在所有路由之后、ws 注册之前
