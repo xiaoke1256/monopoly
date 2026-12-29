@@ -17,6 +17,8 @@
 </template>
 
 <script>
+import { logout } from '@/api/authApi';
+
 export default {
   name: 'HomeIndex',
   data() {
@@ -66,12 +68,21 @@ export default {
     }
   },
   methods: {
-    handleLogout() {
+    async handleLogout() {
+      // 先调后端登出接口删除当前 session；无论成功失败都清理本地登录态
+      try {
+        await logout();
+      } catch (e) {
+        // 后端可能已返回 401（token 失效/被踢），axios 拦截器会跳登录页；
+        // 这里吞掉错误，确保本地清理逻辑仍执行
+        console.warn('logout api failed, fallback to clear local storage:', e);
+      }
       localStorage.removeItem('token');
       localStorage.removeItem('sessionId');
       localStorage.removeItem('userInfo');
       this.userInfo = null;
       this.$Message.success('已退出登录');
+      this.$router.push('/login');
     },
   },
 };

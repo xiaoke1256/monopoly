@@ -112,3 +112,14 @@ export const login = async (req, res) => {
       user: { id: user._id, username: user.username, nickname: user.nickname },
     });
 };
+
+// 登出
+// 由全局 authMiddleware 校验 token 并把当前 session 挂到 req.session；
+// 这里直接删除该 session，使该 token 立即失效。
+export const logout = async (req, res) => {
+  const session = req.session;
+  if (session && session.sessionId) {
+    await Session.deleteOne({ sessionId: session.sessionId });
+  }
+  return success(res, { message: '已退出登录' });
+};

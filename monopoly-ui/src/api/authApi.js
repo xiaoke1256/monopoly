@@ -25,3 +25,12 @@ export const login = async ({ username, password, roomNo }) => {
     throw error;
   }
 };
+
+export const logout = async () => {
+  try {
+    return await axios.post('/user/logout');
+  } catch (error) {
+    console.error('Error logging out:', error);
+    throw error;
+  }
+};
