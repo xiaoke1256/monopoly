@@ -5,6 +5,7 @@ import cors from 'cors';
 import connectDB from './config/db.js';
 import { initWebSocket } from './socket.js';
 import logger, { getLogger } from './config/logger.js';
+import { errorHandler } from './middleware/errorHandler.js';
 
 // 防止 WebSocket 解析异常导致进程崩溃
 process.on('uncaughtException', (err) => {
@@ -46,11 +47,9 @@ app.use((req, res, next) => {
 
 app.use('/monopoly/api', webRouter);
 
-// WebSocket 错误兜底日志
-app.use((err, req, res, next) => {
-  appLogger.error('Unhandled HTTP error:', err);
-  res.status(500).json({ code: 500, message: 'Internal Server Error' });
-});
+// 全局统一错误处理：RequireLoginError → 401，其他 → 500
+// 注意：必须放在所有路由之后、ws 注册之前
+app.use(errorHandler);
 
 //websocket — 必须在 app.listen() 之前注册
 expressWs(app);

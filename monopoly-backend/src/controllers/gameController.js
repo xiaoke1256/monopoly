@@ -11,20 +11,14 @@ import { getLogger } from '../config/logger.js';
 const logger = getLogger('controller.game');
 
 const getCurrentMap = async (req, res) => {
-    try {
-        const game = await queryCurrentGame(req);
-        if (!game) {
-            return fail(res, 'MAP_NOT_FOUND', 'Map not found, please initialize first', 404);
-        }
-        return success(res, { cells: game.cells });
-    } catch (error) {
-        logger.error('Error fetching current map:', error);
-        return fail(res, 'INTERNAL_ERROR', error.message, 500);
+    const game = await queryCurrentGame(req);
+    if (!game) {
+        return fail(res, 'MAP_NOT_FOUND', 'Map not found, please initialize first', 404);
     }
+    return success(res, { cells: game.cells });
 };
 
 const movePlayer = async (req, res ) => {
-    try{
         const userInfo = getCurrentUser(req);
         const userId = userInfo.id;
         
@@ -68,10 +62,6 @@ const movePlayer = async (req, res ) => {
             throw new Error("长时间没有收到move的反馈");
         }
         return success(res, { newPosition: player.position });
-    } catch (error) {
-        logger.error('Error moving player:', error);
-        return fail(res, 'MOVE_ERROR', error.message, 500);
-    }
 }
 
 const queryCurrentGame = async (req)=> {
@@ -93,23 +83,13 @@ const queryCurrentGame = async (req)=> {
 }
 
 const getCurrentGame = async (req, res) => {
-    try {
-        const game = await queryCurrentGame(req);
-        return success(res, { game });
-    } catch (error) {
-        logger.error('Error fetching current game:', error);
-        return fail(res, 'INTERNAL_ERROR', error.message, 500);
-    }
+    const game = await queryCurrentGame(req);
+    return success(res, { game });
 };
 
 const getCurrentRoomNo = async (req, res) => {
-    try {
-        const game = await queryCurrentGame(req);
-        return success(res, { roomNo: game.roomNo });
-    } catch (error) {
-        logger.error('Error fetching current room number:', error);
-        return fail(res, 'INTERNAL_ERROR', error.message, 500);
-    }
+    const game = await queryCurrentGame(req);
+    return success(res, { roomNo: game.roomNo });
 };
 
 /**
@@ -383,18 +363,12 @@ const randomSelectChance = async (game) => {
 const getMoney = async (req, res) => {
     req.params.playerIndex = parseInt(req.params.playerIndex);
     const {playerIndex} = req.params;
-    try {
-        const game = await queryCurrentGame(req);  
-        const money = game.players[playerIndex].money || {};
-        return success(res, { money });
-    } catch (error) {
-        logger.error('Error fetching player money:', error);
-        return fail(res, 'INTERNAL_ERROR', error.message, 500);
-    }
+    const game = await queryCurrentGame(req);  
+    const money = game.players[playerIndex].money || {};
+    return success(res, { money });
 }
 
 const onArrived = async (req, res) => {
-    try {
         const game = await queryCurrentGame(req); 
         const currentPlayerIndex = game.currentPlayerIndex ;
         logger.debug(`Player at index ${currentPlayerIndex} `);  
@@ -426,15 +400,9 @@ const onArrived = async (req, res) => {
             }
             return success(res, { actionType: 'nothing', playerStatus: game.playerStatus });
         }
-
-    } catch (error) {
-        logger.error('Error occurred after player move:', error);
-        return fail(res, 'INTERNAL_ERROR', error.message, 500);
-    }  
 };
 
 const getCurrentQuestion = async (req, res) => {
-    try {
         const game = await queryCurrentGame(req);
         if( game.events && game.events.length>0 ){
             const event = game.events[0];
@@ -445,10 +413,6 @@ const getCurrentQuestion = async (req, res) => {
         }else{
             return fail(res, 'NO_QUESTION', 'No current question found', 404);
         }
-    } catch (error) {
-        logger.error('Error fetching current question:', error);
-        return fail(res, 'INTERNAL_ERROR', error.message, 500);
-    }
 }
 
 const canBankrupt = (game)=>{
@@ -483,7 +447,6 @@ const canBankrupt = (game)=>{
 }
 
 const getCurrentChance = async (req, res) => {
-    try {
         const game = await queryCurrentGame(req);
         if( game.events && game.events.length>0 ){
             const event = game.events[0];
@@ -496,10 +459,6 @@ const getCurrentChance = async (req, res) => {
         }else{
             return fail(res, 'NO_CHANCE', 'No current question found', 404);
         }
-    } catch (error) {
-        logger.error('Error fetching current question:', error);
-        return fail(res, 'INTERNAL_ERROR', error.message, 500);
-    }
 }
 
 const consumeChance = async (req, res) => {
@@ -540,7 +499,6 @@ const consumeChance = async (req, res) => {
 };
 
 const answerQuestion = async (req, res) => {
-    try {
         const game = await queryCurrentGame(req);
         //TODO 检查当前用户
         if( game.events && game.events.length>0 ){
@@ -563,10 +521,6 @@ const answerQuestion = async (req, res) => {
         }else{
             return fail(res, 'NO_QUESTION', 'No current question found', 404);
         }
-    } catch (error) {
-        logger.error('Error fetching current question:', error);
-        return fail(res, 'INTERNAL_ERROR', error.message, 500);
-    }
 }
 
 const nextPlayerIndex = (game)=>{
@@ -1005,7 +959,6 @@ const getPlayerStatus = async (req, res) => {
 const getCurrentMessage = async (req, res) => {
     req.params.playerIndex = parseInt(req.params.playerIndex);
     const {playerIndex} = req.params;
-    try {
         const game = await queryCurrentGame(req);  
         const currentPlayer = game.players[playerIndex];
         if(!currentPlayer){
@@ -1022,16 +975,11 @@ const getCurrentMessage = async (req, res) => {
         //TODO 检查是否会造成玩家破产
         const bankruptPlayerIndexs = canBankrupt(game).map(p=>p.playerIndex);
         return success(res, { exists: true, ...event.toJSON(), bankruptPlayerIndexs })
-    } catch (error) {
-        logger.error('Error occurred while fetching current message:', error);
-        return fail(res, 'INTERNAL_ERROR', 'Internal server error', 500);
-    }
 };
 
 const payForMessage = async (req, res) => {
     req.params.playerIndex = parseInt(req.params.playerIndex);
     const {playerIndex} = req.params;
-    try {
         const game = await queryCurrentGame(req);  
         const currentPlayer = game.players[playerIndex];
         if(!currentPlayer){
@@ -1090,18 +1038,12 @@ const payForMessage = async (req, res) => {
         }
         await game.save();
         return success(res, ret);        
-        
-    } catch (error) {
-        logger.error('Error occurred while processing message payment:', error);
-        return fail(res, 'INTERNAL_ERROR', 'Internal server error', 500);
-    }
 };
 
 const consumeMessage = async (req, res) => {
     req.params.playerIndex = parseInt(req.params.playerIndex);
     const {playerIndex} = req.params;
     const {messageType} = req.body;
-    try {
         const game = await queryCurrentGame(req);  
         const currentPlayer = game.players[playerIndex];
         const ret = {};
@@ -1161,10 +1103,6 @@ const consumeMessage = async (req, res) => {
             await game.save();
             return success(res, ret); 
         }
-    } catch (error) {
-        logger.error('Error occurred while consuming message:', error);
-        return fail(res, 'INTERNAL_ERROR', 'Internal server error', 500);
-    }
 };
 
 const getBankruptInfos = async (req, res)=>{

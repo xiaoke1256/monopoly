@@ -21,7 +21,6 @@ async function createSession(userId,gameId) {
 
 // 注册
 export const register = async (req, res) => {
-  try {
     const { username, password, nickname } = req.body;
 
     // 校验必填
@@ -60,15 +59,10 @@ export const register = async (req, res) => {
       sessionId,
       user: { id: user._id, username: user.username, nickname: user.nickname },
     }, 201);
-  } catch (error) {
-    logger.error('Register error:', error);
-    return fail(res, 'INTERNAL_ERROR', '服务器内部错误', 500);
-  }
 };
 
 // 登录
 export const login = async (req, res) => {
-  try {
     const { username, password, roomNo } = req.body;
 
     if (!username || !password) {
@@ -97,6 +91,10 @@ export const login = async (req, res) => {
       gameId = game._id;
     }
 
+    // 互踢：同用户名在新设备登录时，作废该用户名下所有旧 session，
+    // 旧 JWT 因 sessionId 在 Session 表查不到而失效，实现踢下线
+    await Session.deleteMany({ userId: user._id });
+
     // 生成 sessionId 并存库
     const sessionId = await createSession(user._id, gameId);
 
@@ -113,8 +111,4 @@ export const login = async (req, res) => {
       gameId,
       user: { id: user._id, username: user.username, nickname: user.nickname },
     });
-  } catch (error) {
-    logger.error('Login error:', error);
-    return fail(res, 'INTERNAL_ERROR', '服务器内部错误', 500);
-  }
 };

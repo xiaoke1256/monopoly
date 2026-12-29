@@ -1,4 +1,4 @@
-import { getCurrentUser } from "../utils/security.js";
+import { getCurrentUser, RequireLoginError } from "../utils/security.js";
 import Game from '../models/Game.js';
 import Session from '../models/Session.js';
 import TempRoomNo from '../models/TempRoomNo.js';
@@ -17,24 +17,18 @@ async function getGamesByUserId(userId) {
 
 export const getValidGames = async (req, res) => {
   
-  try {
-    // 校验 session 是否仍然有效
-    const user = getCurrentUser(req)
+  // 校验 session 是否仍然有效
+  const user = getCurrentUser(req)
 
-    const { sessionId, id:userId} = user;
-    //console.log("sessionId, userId:",sessionId, userId);
-    const session = await Session.findOne({ sessionId, userId });
-    if (!session) {
-      return fail(res, 'SESSION_EXPIRED', '会话已失效，请重新登录', 401);
-    }
-
-    const games = await getGamesByUserId(userId);
-
-    return success(res, { games });
-  } catch (error) {
-    logger.error('getValidGames error:', error);
-    return fail(res, 'INTERNAL_ERROR', '服务器内部错误', 500);
+  const { sessionId, id:userId} = user;
+  const session = await Session.findOne({ sessionId, userId });
+  if (!session) {
+    throw new RequireLoginError('会话已失效，请重新登录');
   }
+
+  const games = await getGamesByUserId(userId);
+
+  return success(res, { games });
 }
 
 export const startExistGame = async (req, res) => {
@@ -44,7 +38,7 @@ export const startExistGame = async (req, res) => {
     logger.debug("sessionId, userId:",sessionId, userId);
     const session = await Session.findOne({ sessionId, userId });
     if (!session) {
-      return fail(res, 'SESSION_EXPIRED', '会话已失效，请重新登录', 401);
+      throw new RequireLoginError('会话已失效，请重新登录');
     }
 
     const { gameId } = req.body;
@@ -72,7 +66,7 @@ export const createGame = async (req, res) => {
   const { sessionId, id:userId} = user;
   const session = await Session.findOne({ sessionId, userId });
   if (!session) {
-    return fail(res, 'SESSION_EXPIRED', '会话已失效，请重新登录', 401);
+    throw new RequireLoginError('会话已失效，请重新登录');
   }
 
   //roomNo 是由页面传入的一个随机数

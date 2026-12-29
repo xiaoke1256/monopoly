@@ -41,53 +41,54 @@ import { dice,
 import { sendMsgToMain,
     sendStartDiceMsg
  } from '../controllers/gameWsController.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 const gameRouter = new Router();   
 
-gameRouter.post('/dice', dice);
-gameRouter.get('/current', getCurrentGame);
-gameRouter.get('/current/room-no', getCurrentRoomNo);
-gameRouter.get('/player-status', getPlayerStatus);
-gameRouter.get('/dice-value', getCurrentDice);
-gameRouter.get('/hasRolePermission', hasRoleOperPermission);
+gameRouter.post('/dice', asyncHandler(dice));
+gameRouter.get('/current', asyncHandler(getCurrentGame));
+gameRouter.get('/current/room-no', asyncHandler(getCurrentRoomNo));
+gameRouter.get('/player-status', asyncHandler(getPlayerStatus));
+gameRouter.get('/dice-value', asyncHandler(getCurrentDice));
+gameRouter.get('/hasRolePermission', asyncHandler(hasRoleOperPermission));
 
-gameRouter.get('/players',getPlayers);
-gameRouter.get('/players/currentIndex',getCurrentPlayerIndex);
-gameRouter.post('/player/:playerIndex/move', movePlayer);
-gameRouter.get('/player/:playerIndex/arrived', onArrived);
-gameRouter.get('/player/:playerIndex/payForPropertyEvent', getPayForPropertyEvent);
-gameRouter.post('/player/:playerIndex/payForProperty', payForPropertyAndEndTurn);
-gameRouter.post('/player/:playerIndex/cancelForProperty', cancelBuyPropertyAndEndTurn);
-gameRouter.get('/player/:playerIndex/payForUpgradePropertyEvent', getPayForUpgradePropertyEvent);
-gameRouter.post('/player/:playerIndex/payForUpgradeProperty', payForUpgradePropertyAndEndTurn);
-gameRouter.post('/player/:playerIndex/cancelUpgradeProperty',cancelUpgradePropertyAndEndTurn);
-gameRouter.get('/player/:playerIndex/payRentEvent',getPayRentEvent);
-gameRouter.post('/player/:playerIndex/payRent', payRentAndEndTurn);
-gameRouter.post('/player/:playerIndex/endTurn', endTurn);
-gameRouter.post('/player/:playerIndex/payForSecurityCompany', payForSecurityCompany);
-gameRouter.post('/player/:playerIndex/cancelSecurityCompany',cancelSecurityCompany);
-gameRouter.get('/map', getCurrentMap);
-gameRouter.get('/player/:playerIndex/money', getMoney);
-gameRouter.get('/player/:playerIndex/message', getCurrentMessage);
-gameRouter.get('/player/:playerIndex/question', getCurrentQuestion);
-gameRouter.get('/player/:playerIndex/chance', getCurrentChance);
-gameRouter.post('/player/:playerIndex/payForMessage', payForMessage);
-gameRouter.post('/player/:playerIndex/consumeMessage', consumeMessage);
-gameRouter.post('/player/:playerIndex/consumeChance',consumeChance);
-gameRouter.post('/player/:playerIndex/answerQuestion', answerQuestion);
-gameRouter.post('/player/:playerIndex/exchange', exchange);
-gameRouter.get('/player/:playerIndex/bankrupt',getBankruptInfo);
-gameRouter.get('/bankrupt-infos',getBankruptInfos);
-gameRouter.post('/player/:playerIndex/bankrupt', bankrupt);
-gameRouter.get('/player/final', getFinalPlayer);
+gameRouter.get('/players',asyncHandler(getPlayers));
+gameRouter.get('/players/currentIndex',asyncHandler(getCurrentPlayerIndex));
+gameRouter.post('/player/:playerIndex/move', asyncHandler(movePlayer));
+gameRouter.get('/player/:playerIndex/arrived', asyncHandler(onArrived));
+gameRouter.get('/player/:playerIndex/payForPropertyEvent', asyncHandler(getPayForPropertyEvent));
+gameRouter.post('/player/:playerIndex/payForProperty', asyncHandler(payForPropertyAndEndTurn));
+gameRouter.post('/player/:playerIndex/cancelForProperty', asyncHandler(cancelBuyPropertyAndEndTurn));
+gameRouter.get('/player/:playerIndex/payForUpgradePropertyEvent', asyncHandler(getPayForUpgradePropertyEvent));
+gameRouter.post('/player/:playerIndex/payForUpgradeProperty', asyncHandler(payForUpgradePropertyAndEndTurn));
+gameRouter.post('/player/:playerIndex/cancelUpgradeProperty',asyncHandler(cancelUpgradePropertyAndEndTurn));
+gameRouter.get('/player/:playerIndex/payRentEvent',asyncHandler(getPayRentEvent));
+gameRouter.post('/player/:playerIndex/payRent', asyncHandler(payRentAndEndTurn));
+gameRouter.post('/player/:playerIndex/endTurn', asyncHandler(endTurn));
+gameRouter.post('/player/:playerIndex/payForSecurityCompany', asyncHandler(payForSecurityCompany));
+gameRouter.post('/player/:playerIndex/cancelSecurityCompany',asyncHandler(cancelSecurityCompany));
+gameRouter.get('/map', asyncHandler(getCurrentMap));
+gameRouter.get('/player/:playerIndex/money', asyncHandler(getMoney));
+gameRouter.get('/player/:playerIndex/message', asyncHandler(getCurrentMessage));
+gameRouter.get('/player/:playerIndex/question', asyncHandler(getCurrentQuestion));
+gameRouter.get('/player/:playerIndex/chance', asyncHandler(getCurrentChance));
+gameRouter.post('/player/:playerIndex/payForMessage', asyncHandler(payForMessage));
+gameRouter.post('/player/:playerIndex/consumeMessage', asyncHandler(consumeMessage));
+gameRouter.post('/player/:playerIndex/consumeChance',asyncHandler(consumeChance));
+gameRouter.post('/player/:playerIndex/answerQuestion', asyncHandler(answerQuestion));
+gameRouter.post('/player/:playerIndex/exchange', asyncHandler(exchange));
+gameRouter.get('/player/:playerIndex/bankrupt',asyncHandler(getBankruptInfo));
+gameRouter.get('/bankrupt-infos',asyncHandler(getBankruptInfos));
+gameRouter.post('/player/:playerIndex/bankrupt', asyncHandler(bankrupt));
+gameRouter.get('/player/final', asyncHandler(getFinalPlayer));
 
-gameRouter.get('/player/:playerIndex',getPlayerInfo);
+gameRouter.get('/player/:playerIndex',asyncHandler(getPlayerInfo));
 
-gameRouter.get('/isObserver',isObserver);
+gameRouter.get('/isObserver',asyncHandler(isObserver));
 
 //以下与 websocket有关
-gameRouter.post('/ws/sendToMain', sendMsgToMain);
-gameRouter.post('/ws/sendStartDice', sendStartDiceMsg);
+gameRouter.post('/ws/sendToMain', asyncHandler(sendMsgToMain));
+gameRouter.post('/ws/sendStartDice', asyncHandler(sendStartDiceMsg));
 
 
 export default gameRouter;
