@@ -143,6 +143,10 @@ export default {
             //播放骰子停止的动画
             this.isRolling = false;
           } else if( data.action==='onCloseModal' ){
+            if (this.hasPermission){
+              uploadLog({logContent:'有掷骰子权限，忽略websocket消息'});
+              return;
+            }
             uploadLog({logContent:`收到后台关闭窗口消息，（触发diceRolled事件），isRolling：${this.isRolling}`});
             this.isRolling = false;
             animate(this.$refs.diceDiv, {
