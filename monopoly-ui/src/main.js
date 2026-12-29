@@ -80,6 +80,24 @@ function safeRedirect(options) {
 app.config.errorHandler = (err, instance, info) => {
   console.error('[Vue ErrorHandler]', err, info);
   uploadLog({ error: err, level: 'error' }).catch(console.error);
+
+  // 业务错误对象（axios 拦截器 reject 的 { bizCode/code, message, httpStatus }）
+  // 这类错误没有 .stack，本质是业务异常被调用方漏 catch 后经 Vue 转发上来，
+  // 不应误判为"组件渲染异常"，否则详情会显示成 [object Object]。
+  if (err && (err.bizCode || err.code) && err.message && !err.stack) {
+    const bizCode = err.bizCode ?? err.code;
+    const httpStatus = err.httpStatus ?? '';
+    console.warn('[Vue ErrorHandler] 业务错误未被捕获，bizCode=', bizCode, 'message=', err.message);
+    safeRedirect({
+      httpStatus,
+      bizCode,
+      title: '业务异常',
+      message: err.message,
+      detail: JSON.stringify(err),
+    });
+    return;
+  }
+
   safeRedirect({
     httpStatus: '',
     bizCode: '',
