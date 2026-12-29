@@ -82,7 +82,7 @@ export const createGame = async (req, res) => {
     players:playersTemp,
     observeMode
   } = req.body;
-  const map = await Map.findById(mapId);
+  const map = (await Map.findById(mapId)).toJSON();
 
   if(!playersTemp||playersTemp.lenth==0){
     return fail(res, 'VALIDATION_ERROR', '一场游戏必须要有一个玩家', 400);
@@ -91,7 +91,7 @@ export const createGame = async (req, res) => {
   const roomNo = roomNoTemp?roomNoTemp:randomRoomNo()
   logger.debug("roomNo:",roomNo)
 
-  const players = playersTemp.map((player)=>{
+  for (const player of playersTemp){
     const {roleId,userId:playerUserId} = player;
     if (!playerUserId) {
       return fail(res, 'VALIDATION_ERROR', '必须为每个角色指定一个用户', 400);
@@ -100,10 +100,33 @@ export const createGame = async (req, res) => {
     if(!role){
       return fail(res, 'ROLE_NOT_FOUND', '所选角色不存在', 400);
     }
+  }
+  const players = playersTemp.map((player)=>{
+    const {roleId,userId:playerUserId} = player;
+    const role = map.roles.filter((role)=>role.roleId===roleId)[0];
     return {...role,userId:playerUserId,money:map.defaultMoney}
   });
 
+  logger.debug(`players:${JSON.stringify(players)}`)
+
   const observers = observeMode?[userId]:undefined;
+
+  const userIdsSet = new Set([...players.map((player)=>String(player.userId))]);
+
+  logger.debug(`userIdsSet:${JSON.stringify([...userIdsSet])}`)
+
+  if(userIdsSet.size!==players.length){
+    return fail(res, 'USER_REPEATE', '一个用户不能使用两个角色', 400);
+  }
+
+  logger.debug(`observers:${observers}`)
+  for(const userId of observers){
+    if (userIdsSet.has(String(userId))){
+      return fail(res, 'USER_REPEATE', '观战用户，不能与游戏用户重复', 400);
+    }
+  }
+
+  //TODO 要检查userId不能相同。observers 中的userId也不能相同。
 
   const cells = map.cells.map(cell=>{return {...cell,level:1}});
 
