@@ -1,8 +1,5 @@
 <template>
     <div class="selector-containner"  @scroll.passive="handleScroll" ref="selectorContainner">
-        <!-- <div style="flex:0 0 20%; border: solid 1px #aaa;" v-for="(cell,index) in cells" :key="index" >
-            <div>{{cell.name}}</div>
-        </div> -->
         <Card :class="{'cell-card':true,'selected':selectdIndex==index}" v-for="(cell,index) in cells" :key="index" @click="selectd(index+1)" >
             <div style="width: 100%;position: relative;" >
                 <div class="cell-containner" >
@@ -53,6 +50,9 @@ export default {
                 this.$refs.selectorContainner.scrollLeft = this.$refs.selectorContainner.scrollWidth*scrollRate
             }else if (data.action==='selectd'){
                 this.selectdIndex = data.selectdIndex;
+                setTimeout(() => {
+                    this.$emit('selectd',{forwardStep:data.selectdIndex+1,fromWebsocket:true});
+                }, 500); 
             }
         });
         const cells = await getCurrentMap();
@@ -114,7 +114,7 @@ export default {
             send(this.webSocket,{action:'selectd',selectdIndex:(forwardStep-1)});
             this.selectdIndex = forwardStep-1;
             setTimeout(() => {
-                this.$emit('selectd',forwardStep);
+                this.$emit('selectd',{forwardStep});
             }, 500); 
         },
         handleScroll:throttle(function(e){onScrollXAction(e,(scrollLeft,scrollWidth)=>{

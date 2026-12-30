@@ -62,17 +62,19 @@ export default {
             console.log("confirmPayment...");
             this.$refs.cashBoxModal.show();
         },
-        async selectdCell(forwardStep) {
+        async selectdCell({forwardStep,fromWebsocket}) {
             console.log("selectdCell...",forwardStep);
-            if (!this.hasPermission){
+            if (!fromWebsocket && !this.hasPermission){
                 this.$Message.error(`没轮到你，现在请${this.yourName}操作。`);
                 return;
             }
-            await payForSecurityCompany({
-                playerIndex:this.playerIndex,
-                yourSelectedMoney:this.yourSelectedMoney,
-                otherSelectedMoney:this.otherSelectedMoney,
-                forwardStep});
+            if (!fromWebsocket) {
+                await payForSecurityCompany({
+                    playerIndex:this.playerIndex,
+                    yourSelectedMoney:this.yourSelectedMoney,
+                    otherSelectedMoney:this.otherSelectedMoney,
+                    forwardStep});
+            }
             this.$emit('confirm');
 
         },
