@@ -4,15 +4,15 @@
         <div class="info-card">
             <div class="info-row">
                 <span class="info-label">店铺名称</span>
-                <span class="info-value name">{{ cell.name }}</span>
+                <span class="info-value name">{{ cell.name??'' }}</span>
             </div>
             <div class="info-row">
                 <span class="info-label">店铺所有者</span>
-                <span class="info-value owner">{{ owner.name }}</span>
+                <span class="info-value owner">{{ owner.name??'' }}</span>
             </div>
             <div class="info-row">
                 <span class="info-label">支付租金</span>
-                <span class="info-value rent">{{ rentAmount }}文</span>
+                <span class="info-value rent">{{ rentAmount??0 }}文</span>
             </div>
         </div>
         <div class="action-buttons">

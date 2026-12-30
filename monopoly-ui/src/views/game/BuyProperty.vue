@@ -4,19 +4,19 @@
         <div class="info-card">
             <div class="info-row">
                 <span class="info-label">店铺名称</span>
-                <span class="info-value name">{{ cell.name }}</span>
+                <span class="info-value name">{{ cell.name??'' }}</span>
             </div>
             <div class="info-row">
                 <span class="info-label">购买价格</span>
-                <span class="info-value price">{{ cell.price }}文</span>
+                <span class="info-value price">{{ cell.price??'' }}文</span>
             </div>
             <div class="info-row" v-if="cell.upgradeCost">
                 <span class="info-label">升级价格</span>
-                <span class="info-value upgrade">{{ cell.upgradeCost }}文</span>
+                <span class="info-value upgrade">{{ cell.upgradeCost??'' }}文</span>
             </div>
             <div class="info-row">
                 <span class="info-label">店铺租金</span>
-                <span class="info-value rent">{{ rent }}文</span>
+                <span class="info-value rent">{{ rent??'' }}文</span>
             </div>
         </div>
         <div class="action-buttons">
