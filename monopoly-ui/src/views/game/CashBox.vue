@@ -6,7 +6,7 @@
     </div>
     <div class="cash-box-container">
         <div class="box-row">
-            <div style="width: 10%;">
+            <div class="avatar-container">
                 <PlayerAvatar width="100%" :show-name="true" :playerIndex="exchangeing?-1:otherPlayerIndex"></PlayerAvatar>
                 <div style="text-align: center;">({{ otherAmount }}文)</div>
             </div>
@@ -40,7 +40,7 @@
             <div>{{ paymentMsg }}</div>
         </div>
         <div class="box-row">
-            <div style="width: 10%;">
+            <div class="avatar-container">
                 <PlayerAvatar width="100%" :show-name="true" :playerIndex="yourPlayerIndex"></PlayerAvatar>
                 <div style="text-align: center;">({{ yourAmount }}文)</div>
             </div>
