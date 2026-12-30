@@ -221,7 +221,7 @@ const initQuestions = async () => {
             mapId: existingMap._id,
             stem: '哪位皇帝在位期间唐朝的疆域达到最大？答对获得800文',
             options: ['唐太宗-李世民', '唐高宗-李治', '唐中宗-李显', '唐玄宗-李隆基', '唐肃宗-李亨', '唐德宗-李适'],
-            correctOption: '唐高宗——李治',
+            correctOption: '唐高宗-李治',
             reward: 800
         },
         {
