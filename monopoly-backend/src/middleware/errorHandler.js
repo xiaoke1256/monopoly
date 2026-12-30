@@ -1,4 +1,4 @@
-import { RequireLoginError } from './security.js';
+import { RequireLoginError } from '../utils/security.js';
 import { getLogger } from '../config/logger.js';
 
 const logger = getLogger('middleware.error');

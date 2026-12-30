@@ -11,6 +11,7 @@ const WHITELIST = [
   { method: 'GET', path: '/' },            // 健康检查
   { method: 'POST', path: '/user/login' },  // 登录
   { method: 'POST', path: '/user/register' }, // 注册
+  { method: 'POST', path: '/system/log' },
 ];
 
 function isWhitelisted(req) {
