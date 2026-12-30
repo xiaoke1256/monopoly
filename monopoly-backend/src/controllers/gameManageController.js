@@ -127,6 +127,7 @@ export const createGame = async (req, res) => {
 
   const expiresAt = new Date(new Date().getTime() + SESSION_TTL_MS);
 
+  delete map._id;
   const game = await Game.create({...map,cells,name,mapId,roomNo,players,observers,expiresAt });
   
   session.gameId = game._id;
