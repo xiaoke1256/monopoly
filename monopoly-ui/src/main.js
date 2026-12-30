@@ -78,6 +78,12 @@ function safeRedirect(options) {
 
 // 1. Vue 组件内错误处理
 app.config.errorHandler = (err, instance, info) => {
+  // 已被 axios 拦截器处理过的 HTTP 错误（5xx/4xx 已跳转错误页），
+  // 不应该再被 Vue errorHandler 当成"组件渲染异常"重复跳转
+  if (err && err.__handledByInterceptor) {
+    return;
+  }
+
   console.error('[Vue ErrorHandler]', err, info);
   uploadLog({ error: err, level: 'error' }).catch(console.error);
 
@@ -127,8 +133,16 @@ window.onerror = (message, source, lineno, colno, error) => {
 
 // 3. 未处理的 Promise 拒绝
 window.addEventListener('unhandledrejection', (event) => {
-  console.error('[unhandledrejection]', event.reason);
   const reason = event.reason || {};
+
+  // 已被 axios 拦截器处理过的 HTTP 错误（5xx/4xx 已跳转错误页），
+  // 不应被 unhandledrejection 当成"异步操作异常"重复跳转
+  if (reason && reason.__handledByInterceptor) {
+    event.preventDefault();
+    return;
+  }
+
+  console.error('[unhandledrejection]', event.reason);
 
   // 如果是 axios 业务错误（有 bizCode），已由 axios 拦截器处理或交由调用方处理
   if ((reason.bizCode || reason.code) && reason.message && !reason.stack) {
