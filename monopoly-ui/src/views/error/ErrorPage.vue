@@ -25,10 +25,13 @@
         <h2 class="error-title">{{ displayTitle }}</h2>
         <p class="error-message">{{ displayMessage }}</p>
 
-        <!-- 详情（开发环境才显示） -->
-        <div v-if="showDetail && errorDetail" class="error-detail">
-          <div class="detail-label">错误详情</div>
-          <pre>{{ errorDetail }}</pre>
+        <!-- 详情（开发环境才显示）；移动端默认折叠，可点击展开 -->
+        <div v-if="showDetail && errorDetail" class="error-detail" :class="{ collapsed: isMobile && !detailExpanded }">
+          <div class="detail-label detail-label-toggle" @click="toggleDetail">
+            错误详情
+            <span v-if="isMobile" class="toggle-arrow">{{ detailExpanded ? '收起 ▲' : '展开 ▼' }}</span>
+          </div>
+          <pre v-show="!isMobile || detailExpanded">{{ errorDetail }}</pre>
         </div>
       </div>
       <div class="error-modal-footer">
@@ -64,6 +67,8 @@ export default {
       queryMessage: '',
       errorDetail: '',
       showDetail: false,
+      isMobile: false,
+      detailExpanded: false,
     };
   },
   computed: {
@@ -118,8 +123,19 @@ export default {
   },
   created() {
     this.parseRouteQuery();
+    this.checkMobile();
+    window.addEventListener('resize', this.checkMobile);
+  },
+  unmounted() {
+    window.removeEventListener('resize', this.checkMobile);
   },
   methods: {
+    checkMobile() {
+      this.isMobile = window.innerHeight <= 414;
+    },
+    toggleDetail() {
+      this.detailExpanded = !this.detailExpanded;
+    },
     parseRouteQuery() {
       const query = this.$route.query || {};
 

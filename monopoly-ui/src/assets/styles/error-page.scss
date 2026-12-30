@@ -126,6 +126,26 @@
     font-size: 12px;
     color: #808695;
     margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    &.detail-label-toggle {
+      cursor: pointer;
+      user-select: none;
+
+      .toggle-arrow {
+        color: #2d8cf0;
+        font-size: 12px;
+      }
+    }
+  }
+
+  /* 折叠态：不显示堆栈，仅保留标题行 */
+  &.collapsed {
+    .detail-label {
+      margin-bottom: 0;
+    }
   }
 
   pre {
