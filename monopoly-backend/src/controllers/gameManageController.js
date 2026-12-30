@@ -105,22 +105,23 @@ export const createGame = async (req, res) => {
 
   const observers = observeMode?[userId]:undefined;
 
-  const userIdsSet = new Set([...players.map((player)=>String(player.userId))]);
+  if (observeMode){
+    //观战模式需要检查的事项
+    const userIdsSet = new Set([...players.map((player)=>String(player.userId))]);
 
-  logger.debug(`userIdsSet:${JSON.stringify([...userIdsSet])}`)
+    logger.debug(`userIdsSet:${JSON.stringify([...userIdsSet])}`)
 
-  if(userIdsSet.size!==players.length){
-    return fail(res, 'USER_REPEATE', '一个用户不能使用两个角色', 400);
-  }
+    if(userIdsSet.size!==players.length){
+      return fail(res, 'USER_REPEATE', '一个用户不能使用两个角色', 400);
+    }
 
-  logger.debug(`observers:${observers}`)
-  for(const userId of observers){
-    if (userIdsSet.has(String(userId))){
-      return fail(res, 'USER_REPEATE', '观战用户，不能与游戏用户重复', 400);
+    logger.debug(`observers:${observers}`)
+    for(const userId of observers){
+      if (userIdsSet.has(String(userId))){
+        return fail(res, 'USER_REPEATE', '观战用户，不能与游戏用户重复', 400);
+      }
     }
   }
-
-  //TODO 要检查userId不能相同。observers 中的userId也不能相同。
 
   const cells = map.cells.map(cell=>{return {...cell,level:1}});
 
