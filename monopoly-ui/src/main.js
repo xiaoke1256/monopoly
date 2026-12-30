@@ -33,8 +33,7 @@ export function redirectToError(options = {}) {
     query.detail = encodeURIComponent(String(detail).slice(0, 500));
   }
 
-  // 使用 replace 避免错误页面留在历史记录中
-  router.replace({ path: '/error', query }).catch(() => {
+  router.push({ path: '/error', query }).catch(() => {
     // 如果路由跳转失败，直接修改 location
     const params = new URLSearchParams(query).toString();
     window.location.replace('/error' + (params ? '?' + params : ''));
