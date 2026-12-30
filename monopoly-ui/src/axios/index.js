@@ -60,6 +60,9 @@ axiosInst.interceptors.response.use(
     // --- 5xx / 网络异常: HTTP 协议层严重错误 → 跳转统一异常页 ---
     if (isCriticalHttpError(error)) {
       console.error('[Axios Critical HTTP Error]', error);
+      // 标记已处理，避免 Promise reject 冒泡到 Vue errorHandler / unhandledrejection
+      // 被误判为"组件渲染异常"或"异步操作异常"
+      error.__handledByInterceptor = true;
       import('../main').then(({ redirectForHttpError }) => {
         redirectForHttpError({ error, httpStatus: status, logLevel: 'fatal' });
       });
