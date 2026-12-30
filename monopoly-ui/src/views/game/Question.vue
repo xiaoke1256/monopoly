@@ -63,6 +63,8 @@ export default {
                     }
                 }else if(data.action==='closeMsg'){
                     this.$Modal.remove();
+                }else if(data.action==='closeMsgAndReturn'){
+                    this.$Modal.remove();
                     this.$emit('close');
                 }else if(data.action==='selected'){
                     this.selectedOption = data.selectedOption;
@@ -121,14 +123,14 @@ export default {
                         }).then(() => {
                             send(this.webSocket,{
                                 sessionId: localStorage.getItem('sessionId'),
-                                action:'closeMsg'
+                                action:'closeMsgAndReturn'
                             });
                             this.$emit('close');
                         }).catch((error) => {
-                            console.error('Error answering question:', error);
+                            uploadLog({logContent:'Error answering question',error,level:'error'})
                             send(this.webSocket,{
                                 sessionId: localStorage.getItem('sessionId'),
-                                action:'closeMsg'
+                                action:'closeMsgAndReturn'
                             });
                             this.$emit('close');
                         });
@@ -156,7 +158,7 @@ export default {
                     onOk: () => {
                         send(this.webSocket,{
                             sessionId: localStorage.getItem('sessionId'),
-                            action:'closeMsg'
+                            action:'closeMsgAndReturn'
                         });
                         this.$emit('close');
                     }
@@ -176,7 +178,7 @@ export default {
                     onOk: () => {
                         send(this.webSocket,{
                             sessionId: localStorage.getItem('sessionId'),
-                            action:'closeMsg'
+                            action:'closeMsgAndReturn'
                         });
                     }
                 });

@@ -171,6 +171,14 @@ export default {
                         this.exchange(()=>{console.log('exchange 动画播放完成')},true);
                     }
 
+                }else if (data.action==='changeExchangeing'){
+                    const {exchangeing} = data;
+                    this.exchangeing = exchangeing;
+                    if (this.exchangeing) {
+                        this.enterBank();
+                    }else{
+                        this.exitBank();
+                    }
                 }
             }
         );
@@ -643,6 +651,11 @@ export default {
             }else{
                 this.exitBank();
             }
+            send(this.webSocket,{
+                sessionId:localStorage.getItem('sessionId'),
+                action:'changeExchangeing',
+                exchangeing:this.exchangeing
+            });
         },
         enterBank(){
             console.log("switchToBank clicked");
