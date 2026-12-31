@@ -330,6 +330,7 @@ export default {
         this.showSecurityCompanyModal = false;
         this.showQuestionModal = false;
         this.showChanceModal = false;
+        this.showRoomNoModal = false;
     },
     afterPayForProperty({currentPlayerIndex,currentPlayerUserId,forUpgrade,isWaiting}){
         uploadLog({logContent:`购买地产或升级地产成功,forUpgrade:${forUpgrade},isWaiting:${isWaiting}`})
