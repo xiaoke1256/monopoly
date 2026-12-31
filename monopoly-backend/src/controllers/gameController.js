@@ -19,49 +19,49 @@ const getCurrentMap = async (req, res) => {
 };
 
 const movePlayer = async (req, res ) => {
-        const userInfo = getCurrentUser(req);
-        const userId = userInfo.id;
-        
-        const game = await queryCurrentGame(req);
-        const playerIndex = game.currentPlayerIndex;
-        logger.debug(`Moving player at index ${playerIndex}`);
-        if(playerIndex<0 || playerIndex>=4){
-            throw new Error('Invalid player index');
-        }
-        const steps = game.currentDice;
-        const player = game.players[playerIndex];
-        if (!player) {
-            throw new Error('Player not found');
-        }  
+    const userInfo = getCurrentUser(req);
+    const userId = userInfo.id;
+    
+    const game = await queryCurrentGame(req);
+    const playerIndex = game.currentPlayerIndex;
+    logger.debug(`Moving player at index ${playerIndex}`);
+    if(playerIndex<0 || playerIndex>=4){
+        throw new Error('Invalid player index');
+    }
+    const steps = game.currentDice;
+    const player = game.players[playerIndex];
+    if (!player) {
+        throw new Error('Player not found');
+    }  
 
-        if (player.waitingRound > 0) {
-            throw new Error(`Player at index ${playerIndex} is waiting for ${player.waitingRound} more rounds`);
-        }
+    if (player.waitingRound > 0) {
+        throw new Error(`Player at index ${playerIndex} is waiting for ${player.waitingRound} more rounds`);
+    }
 
-        logger.debug("game.playerStatus:",game.playerStatus,"player.userId:",player.userId,"userId:",userId);
-        if('after-dice' === game.playerStatus && String(player.userId) === String(userId) ) {
-            player.hasPassedGo = player.position + steps >= game.cells.length;
-            player.position = (player.position + steps) % game.cells.length;
-        
-            await generateEvents(game);
-            game.currentDice = 0;
-            game.playerStatus = 'arrive-cell';
-            await game.save();
-        }else if ( 'after-dice' === game.playerStatus){
-            //休眠一段时间，再获取 playerStatus
-            let counter = 100
-            while(counter>0){
-                await sleep(100);
-                const game = await queryCurrentGame(req);
-                if (game.playerStatus === 'arrive-cell'){
-                    const player = game.players[playerIndex];
-                    return success(res, { newPosition: player.position });
-                }
-                counter--;
+    logger.debug("game.playerStatus:",game.playerStatus,"player.userId:",player.userId,"userId:",userId);
+    if('after-dice' === game.playerStatus && String(player.userId) === String(userId) ) {
+        player.hasPassedGo = player.position + steps >= game.cells.length;
+        player.position = (player.position + steps) % game.cells.length;
+    
+        await generateEvents(game);
+        game.currentDice = 0;
+        game.playerStatus = 'arrive-cell';
+        await game.save();
+    }else if ( 'after-dice' === game.playerStatus){
+        //休眠一段时间，再获取 playerStatus
+        let counter = 100
+        while(counter>0){
+            await sleep(100);
+            const game = await queryCurrentGame(req);
+            if (game.playerStatus === 'arrive-cell'){
+                const player = game.players[playerIndex];
+                return success(res, { newPosition: player.position });
             }
-            throw new Error("长时间没有收到move的反馈");
+            counter--;
         }
-        return success(res, { newPosition: player.position });
+        throw new Error("长时间没有收到move的反馈");
+    }
+    return success(res, { newPosition: player.position });
 }
 
 const queryCurrentGame = async (req)=> {
@@ -183,7 +183,7 @@ const generateEvents = async (game)=>{
         await saveEvent(game,event)
     }
     if (currentPlayer.waitingRound>0){
-        // 暂停一轮，实际情况不肯能走到这步
+        // 暂停一轮，实际情况不可能走到这步
         const event = {actionType: 'showMessage', messageType:'waiting', message: `暂停中。剩余${currentPlayer.waitingRound-1}轮`};
         await saveEvent(game,event)
     }
@@ -385,8 +385,15 @@ const onArrived = async (req, res) => {
             }
             return success(res, {...event.toObject({ getters: true }), cell});
         }else if(currentPlayer.waitingRound>0){//需要暂停一轮
+            //检查状态
+            if(game.playerStatus !== 'before-dice'){
+                logger.error('需要暂停一轮，但状态不对。playerStatus:',game.playerStatus);
+                return fail(res, 'GAME_STATE_ERROR', `需要暂停一轮，但状态不对。playerStatus:${game.playerStatus}`, 400);
+            }
             const event = {actionType: 'showMessage', messageType:'waiting', message: `暂停中。剩余${currentPlayer.waitingRound-1}轮`};
             game.events.push(event);
+            //设置状态
+            game.playerStatus = 'arrive-cell';
             await game.save();
             const cell = game.cells[event.cellPosition];
             return success(res, {...event, cell});
@@ -396,7 +403,7 @@ const onArrived = async (req, res) => {
             return success(res, { actionType: 'nothing', playerStatus: game.playerStatus });
         } else {
             if(game.playerStatus !== 'completed'){
-                logger.warn('only arrive-cell & completed status can call this method.');
+                logger.warn(`only arrive-cell & completed status can call this method. playerStatus:${game.playerStatus}`);
             }
             return success(res, { actionType: 'nothing', playerStatus: game.playerStatus });
         }
@@ -959,150 +966,157 @@ const getPlayerStatus = async (req, res) => {
 const getCurrentMessage = async (req, res) => {
     req.params.playerIndex = parseInt(req.params.playerIndex);
     const {playerIndex} = req.params;
-        const game = await queryCurrentGame(req);  
-        const currentPlayer = game.players[playerIndex];
-        if(!currentPlayer){
-            return fail(res, 'PLAYER_NOT_FOUND', 'Player not found', 404);
-        }
-        if(game.events.length===0){
-            return success(res, { exists: false, messageType: 'noMessage' });
-        }
-        const event = game.events[0];
-        
-        if(event.actionType !== 'showMessage'){
-            return success(res, { exists: false, messageType: 'noMessage' });
-        }
-        //TODO 检查是否会造成玩家破产
-        const bankruptPlayerIndexs = canBankrupt(game).map(p=>p.playerIndex);
-        return success(res, { exists: true, ...event.toJSON(), bankruptPlayerIndexs })
+    const game = await queryCurrentGame(req);  
+    const currentPlayer = game.players[playerIndex];
+    if(!currentPlayer){
+        return fail(res, 'PLAYER_NOT_FOUND', 'Player not found', 404);
+    }
+    if(game.events.length===0){
+        return success(res, { exists: false, messageType: 'noMessage' });
+    }
+    const event = game.events[0];
+    
+    if(event.actionType !== 'showMessage'){
+        return success(res, { exists: false, messageType: 'noMessage' });
+    }
+    //TODO 检查是否会造成玩家破产
+    const bankruptPlayerIndexs = canBankrupt(game).map(p=>p.playerIndex);
+    return success(res, { exists: true, ...event.toJSON(), bankruptPlayerIndexs })
 };
 
 const payForMessage = async (req, res) => {
-    req.params.playerIndex = parseInt(req.params.playerIndex);
-    const {playerIndex} = req.params;
-        const game = await queryCurrentGame(req);  
-        const currentPlayer = game.players[playerIndex];
-        if(!currentPlayer){
-            return fail(res, 'PLAYER_NOT_FOUND', 'Player not found', 404);
+    const game = await queryCurrentGame(req);  
+    const playerIndex = game.currentPlayerIndex;
+    const currentPlayer = game.players[playerIndex];
+    if(!currentPlayer){
+        return fail(res, 'PLAYER_NOT_FOUND', 'Player not found', 404);
+    }
+
+    //检查当前游戏的状态
+    if (game.playerStatus !== 'arrive-cell'){
+        return fail(res, 'GAME_STATE_ERROR', `状态错误，仅arrive-cell状态才可以调用consumeMessage.当前状态：${game.playerStatus}.`, 400);
+    }
+
+    if(game.events.length===0){
+        return fail(res, 'NO_MESSAGE', 'No message to pay for', 400);
+    }
+    const event = game.events.shift();
+    if(event.actionType !== 'showMessage'){
+        return fail(res, 'INVALID_ACTION', 'No message to pay for', 400);
+    }
+
+    const data = req.body;
+    logger.debug('Received rent payment data:', data);
+    const messageType = event.messageType;
+
+    const ret = {};
+    if(messageType==='passedGo'){
+        if (!currentPlayer.hasPassedGo){
+            return fail(res, 'INVALID_OPERATION', `can not consume message by type "passedGo". hasPassedGo is false!`, 400);
         }
 
-        if(game.events.length===0){
-            return fail(res, 'NO_MESSAGE', 'No message to pay for', 400);
-        }
-        const event = game.events.shift();
-        if(event.actionType !== 'showMessage'){
-            return fail(res, 'INVALID_ACTION', 'No message to pay for', 400);
-        }
+        const yourSelectedMoney = data.yourSelectedMoney;
+        const otherSelectedMoney = data.otherSelectedMoney;
 
-        const data = req.body;
-        logger.debug('Received rent payment data:', data);
-        const messageType = event.messageType;
+        currentPlayer.hasPassedGo = false;
+        pay(currentPlayer, null, yourSelectedMoney, otherSelectedMoney, -3000); // 领取3000文
+        ret.message = '领取成功';
+        ret.payAmount = -3000;
+    } else if (messageType==='getHospital') {
+        const yourSelectedMoney = data.yourSelectedMoney;
+        const otherSelectedMoney = data.otherSelectedMoney;
 
-        const ret = {};
-        if(messageType==='passedGo'){
-            if (!currentPlayer.hasPassedGo){
-                return fail(res, 'INVALID_OPERATION', 'can not consume message by type "passedGo". hasPassedGo is false!', 400);
-            }
+        pay(currentPlayer, null, yourSelectedMoney, otherSelectedMoney, 500); // 支付500文
+        ret.message = '支付成功';
+        ret.payAmount = 500;
+    } else if (messageType==='getUtility') {
+        const yourSelectedMoney = data.yourSelectedMoney;
+        const otherSelectedMoney = data.otherSelectedMoney;
 
-            const yourSelectedMoney = data.yourSelectedMoney;
-            const otherSelectedMoney = data.otherSelectedMoney;
-
-            currentPlayer.hasPassedGo = false;
-            pay(currentPlayer, null, yourSelectedMoney, otherSelectedMoney, -3000); // 领取3000文
+        pay(currentPlayer, null, yourSelectedMoney, otherSelectedMoney, event.payAmount); 
+        if(event.payAmount<0){
             ret.message = '领取成功';
-            ret.payAmount = -3000;
-        } else if (messageType==='getHospital') {
-            const yourSelectedMoney = data.yourSelectedMoney;
-            const otherSelectedMoney = data.otherSelectedMoney;
-
-            pay(currentPlayer, null, yourSelectedMoney, otherSelectedMoney, 500); // 支付500文
+        }else{
             ret.message = '支付成功';
-            ret.payAmount = 500;
-        } else if (messageType==='getUtility') {
-            const yourSelectedMoney = data.yourSelectedMoney;
-            const otherSelectedMoney = data.otherSelectedMoney;
-
-            pay(currentPlayer, null, yourSelectedMoney, otherSelectedMoney, event.payAmount); 
-            if(event.payAmount<0){
-                ret.message = '领取成功';
-            }else{
-                ret.message = '支付成功';
-            }
-            ret.payAmount = event.payAmount;
-        } else{
-            return fail(res, 'INVALID_ACTION', 'No message to pay for', 400);
         }
+        ret.payAmount = event.payAmount;
+    } else{
+        return fail(res, 'INVALID_ACTION', 'No message to pay for', 400);
+    }
 
-        if(game.events.length===0){
-            game.playerStatus = 'completed';
-        }
-        await game.save();
-        return success(res, ret);        
+    if(game.events.length===0){
+        game.playerStatus = 'completed';
+    }
+    await game.save();
+    return success(res, ret);
 };
 
 const consumeMessage = async (req, res) => {
-    req.params.playerIndex = parseInt(req.params.playerIndex);
-    const {playerIndex} = req.params;
     const {messageType} = req.body;
-        const game = await queryCurrentGame(req);  
-        const currentPlayer = game.players[playerIndex];
-        const ret = {};
-        if(!currentPlayer){
-            return fail(res, 'PLAYER_NOT_FOUND', 'Player not found', 404);
-        }
+    const game = await queryCurrentGame(req);  
+    const playerIndex = game.currentPlayerIndex;
+    const currentPlayer = game.players[playerIndex];
+    const ret = {};
+    if(!currentPlayer){
+        return fail(res, 'PLAYER_NOT_FOUND', 'Player not found', 404);
+    }
 
-        if(game.events.length===0){
-            return fail(res, 'NO_MESSAGE', 'No message to pay for', 400);
-        }
-        const event = game.events.shift();
-        if(event.actionType !== 'showMessage'){
-            return fail(res, 'INVALID_ACTION', 'No message to pay for', 400);
-        }
+    //检查当前游戏的状态
+    if (game.playerStatus !== 'arrive-cell' ){
+        return fail(res, 'GAME_STATE_ERROR', `状态错误，仅arrive-cell状态才可以调用consumeMessage.当前状态：${game.playerStatus}.`, 400);
+    }
 
-        if (messageType != event.messageType) {
-            logger.debug(`messageType not match! expected: ${event.messageType}, received: ${messageType}`);
-            return fail(res, 'MESSAGE_TYPE_MISMATCH', 'messageType not match!', 400);
-        }
+    if(game.events.length===0){
+        return fail(res, 'NO_MESSAGE', 'No message to pay for', 400);
+    }
+    const event = game.events.shift();
+    if(event.actionType !== 'showMessage'){
+        return fail(res, 'INVALID_ACTION', 'No message to pay for', 400);
+    }
 
-        if(messageType==='getJail'){
-            //TODO 检查当前位置是否是"大理寺"
-            logger.debug(' before, currentPlayer.waitingRound:',currentPlayer.waitingRound);
-            currentPlayer.waitingRound = (currentPlayer.waitingRound===undefined?1:(currentPlayer.waitingRound+1));
-            logger.debug(' after, currentPlayer.waitingRound:',currentPlayer.waitingRound);
-            ret.payAmount = 0;
-        }else if(messageType==='waiting'){
-            if(currentPlayer.waitingRound<=0){
-                logger.debug("currentPlayer.waitingRound:",currentPlayer.waitingRound);
-                return fail(res, 'CONSUME_FAIL', 'Consume message fail.', 400);
-            }
-            currentPlayer.waitingRound--;
-        }else{
-            return fail(res, 'INVALID_MESSAGE_TYPE', 'messageType is not valid', 400);
-        }
+    if (messageType != event.messageType) {
+        logger.debug(`messageType not match! expected: ${event.messageType}, received: ${messageType}`);
+        return fail(res, 'MESSAGE_TYPE_MISMATCH', 'messageType not match!', 400);
+    }
 
-        if(game.events.length===0){
-            ret.action = 'endTurn';
-            //处理完立即endTurn
-            logger.debug("before game.currentPlayerIndex:",game.currentPlayerIndex);
-            game.currentPlayerIndex = nextPlayerIndex(game);
-            game.playerStatus = 'before-dice';
-            ret.currentPlayerIndex=game.currentPlayerIndex;
-            logger.debug("after game.currentPlayerIndex:",game.currentPlayerIndex);
-            await game.save();
-            //检查切换后玩家是否处于暂停状态？
-            const newPlayer = game.players[game.currentPlayerIndex];
-            logger.debug("newPlayer.waitingRound:",newPlayer.waitingRound);
-            if (newPlayer.waitingRound>0){
-                ret.isWaiting=true;
-            }
-            const newPlayerUserId = newPlayer.userId;
-            ret.currentPlayerUserId = newPlayerUserId;
-            return success(res, ret); 
-        }else{
-            //game.playerStatus = 'completed';
-            await game.save();
-            return success(res, ret); 
+    if(messageType==='getJail'){
+        //TODO 检查当前位置是否是"大理寺"
+        logger.debug(' before, currentPlayer.waitingRound:',currentPlayer.waitingRound);
+        currentPlayer.waitingRound = (currentPlayer.waitingRound===undefined?1:(currentPlayer.waitingRound+1));
+        logger.debug(' after, currentPlayer.waitingRound:',currentPlayer.waitingRound);
+        ret.payAmount = 0;
+    }else if(messageType==='waiting'){
+        if(currentPlayer.waitingRound<=0){
+            logger.debug("currentPlayer.waitingRound:",currentPlayer.waitingRound);
+            return fail(res, 'CONSUME_FAIL', 'Consume message fail.', 400);
         }
+        currentPlayer.waitingRound--;
+    }else{
+        return fail(res, 'INVALID_MESSAGE_TYPE', 'messageType is not valid', 400);
+    }
+
+    if(game.events.length===0){
+        ret.action = 'endTurn';
+        //处理完立即endTurn
+        logger.debug("before game.currentPlayerIndex:",game.currentPlayerIndex);
+        game.currentPlayerIndex = nextPlayerIndex(game);
+        game.playerStatus = 'before-dice';
+        ret.currentPlayerIndex=game.currentPlayerIndex;
+        logger.debug("after game.currentPlayerIndex:",game.currentPlayerIndex);
+        await game.save();
+        //检查切换后玩家是否处于暂停状态？
+        const newPlayer = game.players[game.currentPlayerIndex];
+        logger.debug("newPlayer.waitingRound:",newPlayer.waitingRound);
+        if (newPlayer.waitingRound>0){
+            ret.isWaiting=true;
+        }
+        const newPlayerUserId = newPlayer.userId;
+        ret.currentPlayerUserId = newPlayerUserId;
+        return success(res, ret); 
+    }else{
+        await game.save();
+        return success(res, ret); 
+    }
 };
 
 const getBankruptInfos = async (req, res)=>{
