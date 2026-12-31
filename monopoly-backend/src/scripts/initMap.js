@@ -387,7 +387,7 @@ const initMap = async () => {
         cash500: 1,
         cash1000: 4,
         cash2000: 5,
-        cash5000: 1,
+        cash5000: 3,
       },
 
     });
