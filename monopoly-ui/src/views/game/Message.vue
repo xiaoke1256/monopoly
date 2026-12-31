@@ -21,6 +21,7 @@ import { Button } from 'view-ui-plus';
 import CashBoxModal from './CashBoxModal.vue';
 import Bankrupt from './Bankrupt.vue';
 import { getPlayerMessage, payForMessage, consumeMessage, hasRolePermission } from '@/api/gameApi.js';
+import { uploadLog } from '@/api/systemApi';
 
 export default {
     name: 'MessageComponent',
@@ -72,6 +73,7 @@ export default {
         confirmMsg() {
             consumeMessage({playerIndex:this.playerIndex,messageType:this.messageType}).then((data)=>{
                 console.log("consumeMessage data:", data);
+                uploadLog({logContent:`consumeMessage data:${JSON.stringify(data)}`})
                 const {message} = data;
                 if (message){
                     this.$Modal.success({
@@ -84,7 +86,8 @@ export default {
                     this.$emit('confirm',data);
                 }
             }).catch((error)=>{
-                console.error('Error processing payment:', error);
+                console.error('Error processing consume message:', error);
+                uploadLog({logContent:'Error processing consume message:',error,level:'error'})
             });
         },
         /* 支付操作完成后 */
