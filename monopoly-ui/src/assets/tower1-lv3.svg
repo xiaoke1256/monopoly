@@ -10,8 +10,9 @@
 </defs>
 <mask maskUnits="userSpaceOnUse" x="0" y="0" width="220" height="250" id="lanternMask">
 	<rect x="0" fill="#FFFFFF" filter="url(#Adobe_OpacityMaskFilter)" width="220" height="250"/>
-	<ellipse cx="46" cy="173" rx="8.534" ry="6.928"/>
-	<ellipse cx="46" cy="190" rx="8.534" ry="6.928"/>
+	<ellipse cx="46" cy="172" rx="8.534" ry="6.928"/>
+	<ellipse cx="46" cy="188" rx="8.534" ry="6.928"/>
+	<ellipse cx="46" cy="205" rx="8.534" ry="6.928"/>
 </mask>
 <g mask="url(#lanternMask)">
 <g id="辅助线" display="none">

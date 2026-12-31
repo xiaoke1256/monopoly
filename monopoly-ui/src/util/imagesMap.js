@@ -19,6 +19,9 @@ import player4 from '@/assets/player4.svg'
 import tower1Lv1 from '@/assets/tower1-lv1.svg'
 import tower1Lv2 from '@/assets/tower1-lv2.svg'
 import tower1Lv3 from '@/assets/tower1-lv3.svg'
+import tower2Lv1 from'@/assets/tower2-lv1.svg'
+import tower2Lv2 from'@/assets/tower2-lv2.svg'
+import tower2Lv3 from'@/assets/tower2-lv3.svg'
  
 export const imageMap = {
     "shop-lv2":shopImg,
@@ -38,6 +41,9 @@ export const imageMap = {
     "tower1-lv1":tower1Lv1,
     "tower1-lv2":tower1Lv2,
     "tower1-lv3":tower1Lv3,
+    "tower2-lv1":tower2Lv1,
+    "tower2-lv2":tower2Lv2,
+    "tower2-lv3":tower2Lv3,
     "player1":player1,
     "player2":player2,
     "player3":player3,
