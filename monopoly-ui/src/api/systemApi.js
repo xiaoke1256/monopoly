@@ -15,7 +15,9 @@ export const uploadLog = async ({logContent, error, level='info'})=>{
                 msg += `${error}`;
             }
         }
-        return await axios.post('/system/log', { logContent:msg, level });
+        // 日志上报本身是辅助性请求：上报失败不应打断用户、不应跳全局错误页
+        // ignoreGlobalError 标志由 axios 响应拦截器识别（见 axios/index.js）
+        return await axios.post('/system/log', { logContent:msg, level }, { ignoreGlobalError: true });
     } catch (error) {
         console.error('Error uploading log:', error);
     }

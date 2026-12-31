@@ -18,10 +18,20 @@ axiosInst.interceptors.request.use(config => {
 })
 
 /**
+ * 判断该请求是否被显式声明为"可忽略错误"——即调用方不希望其失败
+ * 触发全局错误页跳转（例如 POST /system/log 日志上报，上报失败不应打断用户）
+ */
+const isIgnorableRequest = (config = {}) => {
+  return config.ignoreGlobalError === true;
+};
+
+/**
  * 判断是否为需要跳转错误页的严重 HTTP 错误
  * 区分：5xx/网络异常 → 跳转统一异常页；4xx 业务层/调用方处理
  */
 const isCriticalHttpError = (error) => {
+  // 调用方声明可忽略的请求，即使 5xx/网络异常也不跳转错误页
+  if (isIgnorableRequest(error.config)) return false;
   const status = error.response?.status;
   // 5xx 服务器错误 → 跳转错误页
   if (status >= 500 && status < 600) return true;
@@ -81,6 +91,9 @@ axiosInst.interceptors.response.use(
 
     // --- 403: HTTP 禁止访问 → 跳转错误页 (传 httpStatus) ---
     if (status === 403) {
+      if (isIgnorableRequest(error.config)) {
+        return Promise.reject({ httpStatus:status, message: '访问被禁止' });
+      }
       import('../main').then(({ redirectForHttpError }) => {
         redirectForHttpError({ error, httpStatus: status, logLevel: 'error' });
       });
@@ -89,6 +102,9 @@ axiosInst.interceptors.response.use(
 
     // --- 404: HTTP 资源不存在 → 跳转错误页 (传 httpStatus) ---
     if (status === 404) {
+      if (isIgnorableRequest(error.config)) {
+        return Promise.reject({ httpStatus:status, message: '资源不存在' });
+      }
       import('../main').then(({ redirectForHttpError }) => {
         redirectForHttpError({ error, httpStatus: status, logLevel: 'error' });
       });
