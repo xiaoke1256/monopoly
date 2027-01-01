@@ -5,12 +5,12 @@
 	 height="250px" viewBox="0 0 200 250" enable-background="new 0 0 200 250" xml:space="preserve">
 
 <defs>
-	<filter id="Adobe_OpacityMaskFilter" filterUnits="userSpaceOnUse" x="0" y="0" width="220" height="250">
+	<filter id="Adobe_OpacityMaskFilter" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="250">
 		<feColorMatrix  type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
 	</filter>
 </defs>
-<mask maskUnits="userSpaceOnUse" x="0" y="0" width="220" height="250" id="lanternMask">
-	<rect x="0" fill="#FFFFFF" filter="url(#Adobe_OpacityMaskFilter)" width="220" height="250"/>
+<mask maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="250" id="lanternMask">
+	<rect x="0" fill="#FFFFFF" filter="url(#Adobe_OpacityMaskFilter)" width="200" height="250"/>
 	<ellipse cx="46" cy="173" rx="8.534" ry="6.928"/>
 	<ellipse cx="46" cy="190" rx="8.534" ry="6.928"/>
 </mask>
